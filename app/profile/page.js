@@ -51,6 +51,7 @@ export default function ProfilePage() {
     <form onSubmit={submit} noValidate className="narrow">
       <div className="page-head">
         <div>
+          <p className="eyebrow">SCR-04 · 사업자 조건</p>
           <h1 className="page">내 조건</h1>
           <p className="lead">사업자 조건을 넣으면 공고마다 자격이 맞는지, 안 맞으면 왜인지 알려 드려요. 입력값은 이 기기에만 저장됩니다.</p>
         </div>

@@ -13,6 +13,9 @@ export default function HomePage() {
 
   return (
     <>
+      <p className="eyebrow">SCR-01 · 홈</p>
+      <h1 className="page">지원사업 한눈에 보기</h1>
+      <p className="lead">내 조건으로 신청할 수 있는 공고와 마감이 가까운 공고를 모아 보여 드려요.</p>
       <div className="grid-2">
         <section className="hero" aria-label="요약">
           <div className="hero-text">

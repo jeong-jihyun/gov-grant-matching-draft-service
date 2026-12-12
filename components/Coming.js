@@ -4,6 +4,7 @@ import Link from 'next/link';
 export default function Coming({ title, stage, desc }) {
   return (
     <>
+      <p className="eyebrow">{stage}단계에서 열림</p>
       <h1 className="page">{title}</h1>
       <div className="card empty">
         <b>{stage}단계에서 열려요</b>
