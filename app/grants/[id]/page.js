@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Core from '@/lib/core';
 import { useProfile } from '@/lib/useProfile';
-import { useGrants } from '@/lib/useGrants';
-import { STATUS, DdayChip } from '@/components/GrantRow';
+import { useGrants, useBids } from '@/lib/useGrants';
+import { statusOf, DdayChip } from '@/components/GrantRow';
 import Icon from '@/components/Icon';
 
 function range(min, max, unit, lt) {
@@ -33,13 +33,27 @@ function rowsFor(g, p, r) {
   return rows;
 }
 
+// 입찰공고 판정 표: 참가 지역·참가 자격·입찰 마감
+function bidRows(g, p, r) {
+  const regionUnknown = r.unknown.some((x) => x.includes('지역'));
+  return [
+    { k: '참가 지역', std: regionUnknown ? '공고문 확인' : (g.regions.length ? g.regions.join('·') : '전국'), mine: p.region,
+      v: regionUnknown ? 'check' : r.reasons.some((x) => x.startsWith('지역')) ? 'bad' : 'ok' },
+    { k: '참가 자격', std: '공고문 확인', mine: '—', v: 'check' },
+    { k: '입찰 마감', std: g.deadline + (g.closeTime ? ' ' + g.closeTime : ''), mine: r.dLabel, v: r.status === 'closed' ? 'bad' : 'ok' },
+  ];
+}
+
 const V = { ok: { t: '맞음', c: 'ok' }, bad: { t: '안 맞음', c: 'bad' }, check: { t: '원문 확인', c: 'warn' } };
 
 export default function GrantDetailPage() {
   const params = useParams();
   const id = decodeURIComponent(String(params.id || ''));
   const { ready, profile } = useProfile();
-  const g = useGrants(profile, ready);
+  const isBid = id.startsWith('N');
+  const gAll = useGrants(profile, ready);
+  const bAll = useBids(profile, ready);
+  const g = isBid ? bAll : gAll;
 
   if (g.loading) return <p className="muted" style={{ marginTop: 24 }}>공고를 불러오는 중…</p>;
   const r = g.results.find((x) => x.id === id);
@@ -49,22 +63,22 @@ export default function GrantDetailPage() {
         <img src="/img/empty-grants.webp" alt="" width="480" height="320" />
         <b>공고를 찾을 수 없어요</b>
         <p className="small">마감되어 목록에서 빠졌거나 주소가 바뀌었을 수 있어요.</p>
-        <Link href="/grants" className="btn ghost">공고 목록으로</Link>
+        <Link href={isBid ? '/grants?tab=bids' : '/grants'} className="btn ghost">공고 목록으로</Link>
       </div>
     );
   }
   const gr = r.grant;
-  const s = STATUS[r.status];
-  const rows = rowsFor(gr, profile, r);
+  const s = statusOf(r);
+  const rows = isBid ? bidRows(gr, profile, r) : rowsFor(gr, profile, r);
 
   return (
     <>
-      <Link href="/grants" className="back-link"><span className="flip"><Icon name="arrow" size={18} /></span>공고 목록</Link>
+      <Link href={isBid ? '/grants?tab=bids' : '/grants'} className="back-link"><span className="flip"><Icon name="arrow" size={18} /></span>공고 목록</Link>
       <p className="eyebrow">SCR-03 · 공고 상세</p>
       <div className="grant-chips" style={{ marginBottom: 8 }}>
         <span className={'chip ' + s.cls}>{s.label}</span>
         <DdayChip r={r} />
-        {gr.real && <span className="chip blue">K-Startup</span>}
+        {gr.real && <span className="chip blue">{gr.source}</span>}
       </div>
       <h1 className="page detail-title">{gr.name}</h1>
       <p className="lead">{gr.agency}</p>
@@ -73,10 +87,13 @@ export default function GrantDetailPage() {
         <section className="card">
           <div className="card-head"><b>공고 요약</b></div>
           <dl className="kv">
-            <dt>지원 분야</dt><dd>{gr.focus}</dd>
+            <dt>{isBid ? '용역 구분' : '지원 분야'}</dt><dd>{gr.focus}</dd>
             {!gr.real && <><dt>지원 규모</dt><dd>최대 {Core.won(gr.amount)}</dd></>}
+            {isBid && <><dt>추정 금액</dt><dd>{gr.amount ? Core.won(gr.amount) : '공고문 확인'}</dd></>}
+            {isBid && gr.method && <><dt>계약 방법</dt><dd>{gr.method}</dd></>}
+            {isBid && gr.noticeAgency && gr.noticeAgency !== gr.agency && <><dt>공고 기관</dt><dd>{gr.noticeAgency}</dd></>}
             {gr.start && <><dt>접수 시작</dt><dd>{gr.start}</dd></>}
-            <dt>접수 마감</dt><dd>{gr.deadline} <span className="muted small">({r.dLabel})</span></dd>
+            <dt>{isBid ? '입찰 마감' : '접수 마감'}</dt><dd>{gr.deadline}{gr.closeTime ? ' ' + gr.closeTime : ''} <span className="muted small">({r.dLabel})</span></dd>
             {gr.target && <><dt>신청 대상</dt><dd>{gr.target}</dd></>}
           </dl>
           {gr.summary && <p className="detail-summary">{gr.summary}</p>}
@@ -111,7 +128,9 @@ export default function GrantDetailPage() {
         {gr.url
           ? <a className="btn" href={gr.url} target="_blank" rel="noopener noreferrer">공고문 원문 보기 ↗</a>
           : <span className="btn is-disabled" aria-disabled="true">원문 없음 (가상 예시)</span>}
-        <Link className="btn ghost" href={'/draft?id=' + encodeURIComponent(r.id)}>신청서 초안 만들기</Link>
+        {isBid
+          ? <Link className="btn ghost" href="/grants?tab=bids">다른 입찰공고 보기</Link>
+          : <Link className="btn ghost" href={'/draft?id=' + encodeURIComponent(r.id)}>신청서 초안 만들기</Link>}
       </div>
     </>
   );

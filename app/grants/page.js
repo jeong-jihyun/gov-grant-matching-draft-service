@@ -1,9 +1,10 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useProfile } from '@/lib/useProfile';
 import { useGrants } from '@/lib/useGrants';
 import GrantRow from '@/components/GrantRow';
+import BidList from '@/components/BidList';
 
 const FILTERS = [
   { key: 'all', label: '전체' },
@@ -23,6 +24,9 @@ export default function GrantsPage() {
   const g = useGrants(profile, ready);
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
+  const [tab, setTab] = useState('grants');
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('tab') === 'bids') setTab('bids'); }, []);
+  const pickTab = (t) => { setTab(t); try { window.history.replaceState(null, '', t === 'bids' ? '/grants?tab=bids' : '/grants'); } catch (e) {} };
 
   const counts = { all: g.results.length, ...g.summary };
   const query = q.trim();
@@ -34,8 +38,14 @@ export default function GrantsPage() {
     <>
       <p className="eyebrow">SCR-02 · 공고 목록</p>
       <h1 className="page">공고</h1>
-      <p className="lead">신청 가능 → 자격 안 맞음 → 마감 순서로, 같은 묶음 안에서는 마감이 가까운 공고부터 보여 드려요.</p>
+      <p className="lead">{tab === 'bids' ? '나라장터 용역 입찰공고 중 내 업종 검색어에 맞는 공고를 입찰 마감이 가까운 순서로 보여 드려요.' : '신청 가능 → 자격 안 맞음 → 마감 순서로, 같은 묶음 안에서는 마감이 가까운 공고부터 보여 드려요.'}</p>
 
+      <div className="kind-tabs" role="tablist" aria-label="공고 종류">
+        <button type="button" role="tab" aria-selected={tab === 'grants'} className={tab === 'grants' ? 'on' : ''} onClick={() => pickTab('grants')}>지원사업</button>
+        <button type="button" role="tab" aria-selected={tab === 'bids'} className={tab === 'bids' ? 'on' : ''} onClick={() => pickTab('bids')}>용역 입찰</button>
+      </div>
+
+      {tab === 'bids' ? <BidList profile={profile} ready={ready} saved={saved} /> : <>
       <div className="card filter-card">
         <div className="filter-row">
           <div className="seg" role="tablist" aria-label="상태로 거르기">
@@ -74,6 +84,7 @@ export default function GrantsPage() {
           {filter !== 'all' && <button type="button" className="btn ghost" onClick={() => { setFilter('all'); setQ(''); }}>전체 공고 보기</button>}
         </div>
       )}
+      </>}
     </>
   );
 }

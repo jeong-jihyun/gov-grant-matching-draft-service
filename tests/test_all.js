@@ -224,3 +224,27 @@ test('예시 공고 날짜를 오늘 기준으로 옮겨도 판정 결과는 같
   assert.deepStrictEqual(a, b);
   assert.strictEqual(C.SAMPLE_GRANTS[0].deadline, '2026-11-20');
 });
+
+// ---- 나라장터 용역 입찰공고 ----
+const NARA = require('../lib/nara.js');
+test('나라장터 입찰공고 변환: 마감 시각·금액(만 원)·지역 제한', () => {
+  const b = NARA.fromNara({ bidNtceNo: 'R26BK0001', bidNtceOrd: '000', bidNtceNm: '홈페이지 유지보수 용역', dminsttNm: '가나시청',
+    bidClseDt: '2026-12-20 10:00:00', presmptPrce: '45000000', bidNtceDtlUrl: 'https://www.g2b.go.kr/x' }, ['서울특별시']);
+  assert.strictEqual(b.deadline, '2026-12-20');
+  assert.strictEqual(b.closeTime, '10:00');
+  assert.strictEqual(b.amount, 4500);
+  assert.deepStrictEqual(b.regions, ['서울']);
+  assert.strictEqual(C.evaluate(Object.assign(P(), { today: '2026-12-12', region: '부산' }), b).status, 'ineligible');
+  assert.strictEqual(C.evaluate(Object.assign(P(), { today: '2026-12-12' }), b).status, 'eligible');
+});
+test('나라장터: 지역 정보 없으면 원문 확인, 전국이면 제한 없음', () => {
+  const none = NARA.fromNara({ bidNtceNo: 'A', bidNtceNm: 'x', bidClseDt: '202612201000' }, []);
+  assert.ok(none.unknown.some(x => x.includes('지역')));
+  assert.strictEqual(none.deadline, '2026-12-20');
+  assert.deepStrictEqual(NARA.regionsFrom(['전국']), { regions: [], known: true });
+});
+test('업종 검색어 거르기', () => {
+  assert.ok(NARA.matchKeywords({ name: '홈페이지 유지보수 용역' }, NARA.KEYWORDS['정보통신업']));
+  assert.ok(!NARA.matchKeywords({ name: '청사 청소 용역' }, NARA.KEYWORDS['정보통신업']));
+  assert.ok(NARA.matchKeywords({ name: '무엇이든' }, []));
+});
