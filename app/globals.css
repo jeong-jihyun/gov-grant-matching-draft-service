@@ -193,7 +193,7 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--g
 .src-line { margin: var(--sp-3) 0 0; font-size: 13px; color: var(--gray-60); }
 .src-line .text-link { font-size: 13px; }
 .grant-list { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-3); }
-.grant-row { position: relative; display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--r-xl); padding: var(--sp-4) 44px var(--sp-4) var(--sp-5); }
+.grant-row { position: relative; display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--r-xl); padding: var(--sp-4) 52px var(--sp-4) var(--sp-5); }
 .grant-row:hover { border-color: var(--primary); }
 .grant-row.is-closed { background: var(--gray-5); }
 .grant-row.is-closed .grant-name { color: var(--gray-60); }
@@ -435,3 +435,43 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--g
 .blank-row .tool-btn { flex: none; height: 32px; background: #fff; color: var(--primary-strong); border-color: var(--primary-10); }
 .blank-what { margin: 2px 0 0; font-size: 14px; color: var(--gray-70); line-height: 1.5; }
 .blank-ex { margin: 2px 0 0; font-size: 13px; color: var(--gray-60); line-height: 1.5; }
+
+/* 관심 공고·알림 */
+.grant-save { position: absolute; right: 8px; top: 12px; }
+.save-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--gray-30); }
+.save-btn:hover { background: var(--gray-5); }
+.save-btn.on { color: #F5A400; }
+.save-big { gap: 6px; }
+.save-big.on { color: #B37800; border-color: #F5C24C; background: #FFF7E0; }
+.alert-banner { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: var(--warn-bg); color: var(--warn); font-size: 15px; }
+.alert-banner span:nth-child(2) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alert-banner + .eyebrow { margin-top: var(--sp-5); }
+.detail-actions .save-big { grid-column: 1 / -1; }
+/* 마이 */
+.my-menu { margin-top: var(--sp-3); padding: var(--sp-2); }
+.my-item { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-lg); min-width: 0; }
+.my-item:hover { background: var(--gray-5); }
+.my-item + .my-item { border-top: 1px solid var(--line-light); }
+.my-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: var(--r-lg); background: var(--primary-5); color: var(--primary-strong); }
+.my-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.my-text b { font-size: 16px; }
+.my-text small { font-size: 13px; color: var(--gray-60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.my-arrow { color: var(--gray-50); font-size: 20px; }
+.saved-row { padding-right: var(--sp-5); }
+.saved-row .grant-name { display: block; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); cursor: pointer; }
+.switch-row span { display: flex; flex-direction: column; }
+.switch-row small { font-size: 13px; color: var(--gray-60); }
+.switch { appearance: none; width: 52px; height: 30px; border-radius: 15px; background: var(--gray-30); position: relative; flex: none; cursor: pointer; transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.switch:checked { background: var(--primary); }
+.switch:checked::after { left: 25px; }
+.is-off { opacity: .5; }
+.day-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.day-chip { height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 15px; font-weight: 600; color: var(--gray-70); }
+.day-chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.due-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.due-list li { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: 15px; }
+.due-list a { flex: 1; min-width: 0; }
+.btn.danger { color: var(--bad); border-color: #F2B8AE; }
+.para-tools .tool-btn { display: inline-flex; align-items: center; justify-content: center; height: 36px; line-height: 1; box-sizing: border-box; }

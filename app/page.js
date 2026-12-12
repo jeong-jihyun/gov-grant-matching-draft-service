@@ -6,6 +6,7 @@ import { useGrants } from '@/lib/useGrants';
 import GrantRow from '@/components/GrantRow';
 import { SkeletonRows, SkeletonBlock, Spinner } from '@/components/Loading';
 import Icon from '@/components/Icon';
+import AlertBanner from '@/components/AlertBanner';
 
 export default function HomePage() {
   const { ready, saved, profile } = useProfile();
@@ -17,6 +18,7 @@ export default function HomePage() {
 
   return (
     <>
+      <AlertBanner />
       <p className="eyebrow">SCR-01 · 홈</p>
       <h1 className="page">지원사업 한눈에 보기</h1>
       <p className="lead">내 조건으로 신청할 수 있는 공고와 마감이 가까운 공고를 모아 보여 드려요.</p>

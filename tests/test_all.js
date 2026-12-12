@@ -310,3 +310,14 @@ test('양식 10종과 번호 표기', () => {
   assert.strictEqual(TPL.byId('없음').id, 't01');
   assert.ok(RULES.systemPrompt().includes('새로 만들거나 예시로 채우지 않는다'));
 });
+
+// ---- 5단계: 관심 공고 알림 ----
+test('관심 공고 알림: 설정한 날 이내·마감 전만, 가까운 순', () => {
+  const saved = { a: { deadline: '2026-12-14' }, b: { deadline: '2026-12-30' }, c: { deadline: '2026-12-10' }, d: { deadline: '2026-12-12' } };
+  const r = C.dueAlerts(saved, '2026-12-12', [7, 3, 1]);
+  assert.deepStrictEqual(r.map(x => x.id), ['d', 'a']);
+  assert.strictEqual(r[0].dLabel, '오늘 마감');
+  assert.strictEqual(C.alertStep(2, [7, 3, 1]), 3);
+  assert.strictEqual(C.alertStep(0, [7, 3, 1]), 1);
+  assert.strictEqual(C.alertStep(10, [7, 3, 1]), null);
+});

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Core from '@/lib/core';
 import Icon from './Icon';
+import SaveButton from './SaveButton';
 
 export const BID_STATUS = {
   eligible: { label: '참가 가능', cls: 'ok' },
@@ -35,7 +36,7 @@ export default function GrantRow({ r }) {
       <b className="grant-name">{r.grant.name}</b>
       <p className="grant-meta ellipsis">{r.grant.agency} · {r.grant.kind === 'bid' ? (r.grant.amount ? '추정 ' + Core.won(r.grant.amount) : '금액 공고문 확인') : r.grant.real ? r.grant.focus : '최대 ' + Core.won(r.grant.amount)}</p>
       <p className={'grant-reason ellipsis ' + s.cls}>{Core.reasonLine(r)}</p>
-      <span className="grant-arrow"><Icon name="arrow" size={20} /></span>
+      <span className="grant-save"><SaveButton id={r.id} grant={r.grant} /></span>
     </Link>
   );
 }

@@ -7,6 +7,7 @@ import { useGrants, useBids } from '@/lib/useGrants';
 import { statusOf, DdayChip } from '@/components/GrantRow';
 import Icon from '@/components/Icon';
 import { SkeletonBlock } from '@/components/Loading';
+import SaveButton from '@/components/SaveButton';
 
 function range(min, max, unit, lt) {
   if (min === undefined && max === undefined && lt === undefined) return '제한 없음';
@@ -133,6 +134,7 @@ export default function GrantDetailPage() {
       <p className="info">판정은 참고용이에요. 자격·제출 서류는 반드시 공고문 원문으로 다시 확인하세요.</p>
 
       <div className="detail-actions">
+        <SaveButton id={r.id} grant={gr} big />
         {gr.url
           ? <a className="btn" href={gr.url} target="_blank" rel="noopener noreferrer"
               onClick={(e) => {
