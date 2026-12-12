@@ -426,3 +426,12 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--g
 .help-example { margin: 0; padding: var(--sp-3) var(--sp-4); background: var(--gray-5); border: 1px solid var(--line); border-radius: var(--r-lg); white-space: pre-wrap; font-family: var(--font); font-size: 14px; line-height: 1.7; color: var(--gray-90); }
 .help-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-5); }
 .help-actions .btn { margin-top: 0; }
+/* 빈칸 안내 */
+.blank-guide { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--warn-bg); border-radius: var(--r-lg); }
+.blank-title { margin: 0 0 var(--sp-2); font-size: 14px; font-weight: 700; color: var(--warn); }
+.blank-guide ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.blank-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.blank-token { font-size: 14px; font-weight: 700; color: var(--gray-90); }
+.blank-row .tool-btn { flex: none; height: 32px; background: #fff; color: var(--primary-strong); border-color: var(--primary-10); }
+.blank-what { margin: 2px 0 0; font-size: 14px; color: var(--gray-70); line-height: 1.5; }
+.blank-ex { margin: 2px 0 0; font-size: 13px; color: var(--gray-60); line-height: 1.5; }

@@ -25,6 +25,29 @@ function AutoText({ value, onChange, label }) {
   return <textarea ref={ref} className="input draft-text" value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} rows={3} />;
 }
 
+// 문단 아래: 남은 빈칸마다 무엇을 적는지·예시·예시로 채우기
+function BlankGuide({ text, onFill }) {
+  const list = HELP.blanksIn(text);
+  if (!list.length) return null;
+  return (
+    <div className="blank-guide">
+      <p className="blank-title">이 문단의 빈칸 {list.length}개, 이렇게 채우세요</p>
+      <ul>
+        {list.map((b) => (
+          <li key={b.key}>
+            <div className="blank-row">
+              <span className="blank-token">{b.token}</span>
+              {b.example && <button type="button" className="tool-btn" onClick={() => onFill(b.token, b.example)}>예시로 채우기</button>}
+            </div>
+            <p className="blank-what">{b.what}</p>
+            {b.example && <p className="blank-ex">예: {b.example.split('\n').join(' / ')}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 // 공고 고르기 (초안이 없을 때)
 function Picker({ g, drafts, onPick }) {
   const [q, setQ] = useState('');
@@ -236,6 +259,7 @@ export default function DraftPage() {
               <section key={p.head} className="card para-card">
                 <div className="card-head"><b>{p.head}</b>{n ? <span className="chip warn">빈칸 {n}</span> : <span className="chip ok">완료</span>}</div>
                 <AutoText label={p.head} value={p.body} onChange={(v) => setParas(paras.map((x, j) => (j === i ? { ...x, body: v } : x)))} />
+                <BlankGuide text={p.body} onFill={(token, ex) => { setParas(paras.map((x, j) => (j === i ? { ...x, body: HELP.fillOne(x.body, token, ex) } : x))); setToast('예시를 넣었어요. 내 내용으로 고쳐 주세요'); }} />
                 <div className="para-tools">
                   <button type="button" className="tool-btn" onClick={() => setHelp(p.head)}>작성 도움말</button>
                   <button type="button" className="tool-btn" onClick={() => resetOne(i)} disabled={base.paragraphs[i] && base.paragraphs[i].body === p.body}>이 항목 처음으로</button>
@@ -278,7 +302,11 @@ export default function DraftPage() {
           <p className="help-goal">{h.goal}</p>
           <h3 className="help-h">이렇게 쓰세요</h3>
           <ul className="help-list">{h.how.map((x) => <li key={x}>{x}</li>)}</ul>
-          <h3 className="help-h">예시</h3>
+          {i >= 0 && HELP.blanksIn(paras[i].body).length > 0 && (<>
+            <h3 className="help-h">남은 빈칸 채우는 법</h3>
+            <ul className="help-list">{HELP.blanksIn(paras[i].body).map((b) => <li key={b.key}><b>{b.token}</b> {b.what}{b.example ? ' (예: ' + b.example.split('\n').join(' / ') + ')' : ''}</li>)}</ul>
+          </>)}
+          <h3 className="help-h">문단 전체 예시</h3>
           <pre className="help-example">{h.example}</pre>
           <h3 className="help-h">피해야 할 것</h3>
           <ul className="help-list avoid">{h.avoid.map((x) => <li key={x}>{x}</li>)}</ul>
