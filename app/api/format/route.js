@@ -1,4 +1,5 @@
-// 신청서 초안 → 표준 제안서 (Vercel AI Gateway, 배포 환경의 OIDC 토큰으로 인증)
+// 신청서 초안 → 표준 제안서.
+// AI: GEMINI_API_KEY 가 있으면 Google Gemini(무료 등급), 없으면 Vercel AI Gateway(OIDC, 카드 등록 필요).
 import { NextResponse } from 'next/server';
 import { getVercelOidcToken } from '@vercel/oidc';
 import RULES from '@/lib/proposalRules';
@@ -6,7 +7,53 @@ import RULES from '@/lib/proposalRules';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-const MODEL = process.env.AI_MODEL || 'anthropic/claude-sonnet-5';
+const GW_MODEL = process.env.AI_MODEL || 'anthropic/claude-sonnet-5';
+// 무료 등급 Flash 계열을 차례로 시도 (없는 모델이면 다음 것)
+const GEMINI_MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-3.5-flash', 'gemini-3-flash', 'gemini-2.5-flash']);
+let geminiPick = 0;
+
+async function callGemini(system, user, maxTokens) {
+  const key = process.env.GEMINI_API_KEY;
+  let last = '';
+  for (let i = geminiPick; i < GEMINI_MODELS.length; i++) {
+    const model = GEMINI_MODELS[i];
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST',
+      headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: user }] }],
+        generationConfig: { temperature: 0.3, maxOutputTokens: maxTokens, responseMimeType: maxTokens > 50 ? 'application/json' : 'text/plain' },
+      }),
+    });
+    const text = await res.text();
+    if (res.status === 404) { last = text; continue; }
+    if (!res.ok) return { ok: false, status: res.status, body: text, model };
+    geminiPick = i;
+    const j = JSON.parse(text);
+    const out = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map((p) => p.text || '').join('');
+    return { ok: true, content: out, model };
+  }
+  return { ok: false, status: 404, body: last, model: 'gemini' };
+}
+
+async function callGateway(system, user, maxTokens) {
+  let token = process.env.AI_GATEWAY_API_KEY || '';
+  if (!token) token = await getVercelOidcToken();
+  const res = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: GW_MODEL, max_tokens: maxTokens, temperature: 0.3, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+  });
+  const text = await res.text();
+  if (!res.ok) return { ok: false, status: res.status, body: text, model: GW_MODEL };
+  const j = JSON.parse(text);
+  return { ok: true, content: j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content, model: GW_MODEL };
+}
+
+function callAI(system, user, maxTokens) {
+  return process.env.GEMINI_API_KEY ? callGemini(system, user, maxTokens) : callGateway(system, user, maxTokens);
+}
 
 export async function POST(req) {
   let input;
@@ -15,35 +62,15 @@ export async function POST(req) {
   const size = paras.reduce((n, p) => n + String(p.body || '').length, 0);
   if (!paras.length || size < 50) return NextResponse.json({ error: '초안 내용이 너무 짧아요.' }, { status: 400 });
   if (size > 20000) return NextResponse.json({ error: '초안이 너무 길어요. 2만 자 이내로 줄여 주세요.' }, { status: 400 });
-
-  let token = process.env.AI_GATEWAY_API_KEY || '';
-  if (!token) {
-    try { token = await getVercelOidcToken(); } catch (e) { return NextResponse.json({ error: 'AI 연결 정보가 없어요. (배포 환경에서만 동작)' }, { status: 503 }); }
-  }
-
   try {
-    const res = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 8000,
-        temperature: 0.3,
-        messages: [
-          { role: 'system', content: RULES.systemPrompt() },
-          { role: 'user', content: RULES.userPrompt({ grant: input.grant, profile: input.profile, paragraphs: paras }) },
-        ],
-      }),
-    });
-    const text = await res.text();
-    if (!res.ok) {
-      const setup = text.includes('customer_verification_required') || text.includes('credit');
-      return NextResponse.json({ error: setup ? 'AI 기능을 준비하는 중이에요. 운영자 설정이 끝나면 쓸 수 있어요.' : 'AI 응답 오류 (' + res.status + ')', detail: text.slice(0, 300) }, { status: 502 });
+    const r = await callAI(RULES.systemPrompt(), RULES.userPrompt({ grant: input.grant, profile: input.profile, paragraphs: paras }), 8000);
+    if (!r.ok) {
+      const busy = r.status === 429;
+      const setup = /customer_verification_required|credit|API_KEY_INVALID|PERMISSION_DENIED/.test(r.body || '');
+      return NextResponse.json({ error: busy ? '지금 AI 사용량이 많아요. 1분 뒤 다시 눌러 주세요.' : setup ? 'AI 기능을 준비하는 중이에요. 운영자 설정이 끝나면 쓸 수 있어요.' : 'AI 응답 오류 (' + r.status + ')', detail: String(r.body || '').slice(0, 300) }, { status: 502 });
     }
-    const json = JSON.parse(text);
-    const content = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
-    const doc = RULES.parseDoc(content);
-    return NextResponse.json({ doc, model: MODEL, createdAt: new Date().toISOString() });
+    const doc = RULES.parseDoc(r.content);
+    return NextResponse.json({ doc, model: r.model, createdAt: new Date().toISOString() });
   } catch (e) {
     return NextResponse.json({ error: '문서를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.', detail: String(e.message || e).slice(0, 200) }, { status: 502 });
   }
@@ -52,10 +79,8 @@ export async function POST(req) {
 // 배포 후 AI 연결 확인용 (아주 짧은 호출, 결과 내용은 돌려주지 않음)
 export async function GET(req) {
   if (new URL(req.url).searchParams.get('check') !== '1') return NextResponse.json({ ok: true });
-  let token = process.env.AI_GATEWAY_API_KEY || '';
-  try { if (!token) token = await getVercelOidcToken(); } catch (e) { return NextResponse.json({ ok: false, step: 'oidc', error: String(e.message || e).slice(0, 160) }); }
-  const res = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 5, messages: [{ role: 'user', content: '답: OK' }] }) });
-  const t = await res.text();
-  return NextResponse.json({ ok: res.ok, status: res.status, model: MODEL, body: res.ok ? 'ok' : t.slice(0, 300) });
+  try {
+    const r = await callAI('짧게 답한다.', '답: OK', 20);
+    return NextResponse.json({ ok: r.ok, provider: process.env.GEMINI_API_KEY ? 'gemini' : 'gateway', model: r.model, status: r.status, body: r.ok ? 'ok' : String(r.body || '').slice(0, 300) });
+  } catch (e) { return NextResponse.json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
 }
