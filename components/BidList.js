@@ -56,7 +56,7 @@ export default function BidList({ profile, ready, saved }) {
             </button>
           ))}
         </div>
-        <p className="src-line">출처 <b>조달청 나라장터</b> · 최근 2주 게시, 마감 전 용역 공고 · 내 지역 {profile.region} <Link href="/profile" className="text-link">바꾸기</Link></p>
+        <p className="src-line">출처 <b>조달청 나라장터</b> · 최근 7일 게시, 마감 전 용역 공고 · 내 지역 {profile.region} <Link href="/profile" className="text-link">바꾸기</Link></p>
       </div>
 
       {b.loading ? (

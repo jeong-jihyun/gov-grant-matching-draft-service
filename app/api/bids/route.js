@@ -40,7 +40,8 @@ async function callOne(op, key, page, rows, from, to) {
   const text = await res.text();
   let json;
   try { json = JSON.parse(text); } catch (e) { throw new Error(op + ' 응답을 읽을 수 없음 (' + res.status + '): ' + text.replace(/\s+/g, ' ').slice(0, 160)); }
-  const head = json.response && json.response.header;
+  const errBox = Object.keys(json).find((k) => /ResponseError/i.test(k));
+  const head = (json.response && json.response.header) || (errBox && json[errBox].header);
   if (!res.ok || (head && head.resultCode && head.resultCode !== '00')) {
     throw new Error(op + ' 오류 (' + res.status + '): ' + JSON.stringify(head || json).slice(0, 200));
   }
@@ -54,29 +55,39 @@ export async function GET() {
   const key = raw.includes('%') ? decodeURIComponent(raw) : raw;
   if (!key) return NextResponse.json({ source: 'none', bids: null, error: '인증키 없음' });
 
-  const from = ymdhm(kst(-14)); // 최근 2주 동안 게시된 공고
-  const to = ymdhm(kst(0));
   const today = kst(0).slice(0, 10);
+  // 나라장터는 한 번에 물을 수 있는 기간이 짧아(입력범위 초과 07) 최근 7일을 하루씩 나눠 조회
+  const windows = [];
+  for (let d = 0; d < 7; d++) {
+    const day = kst(-d).slice(0, 10).replace(/-/g, '');
+    windows.push([day + '0000', d === 0 ? ymdhm(kst(0)) : day + '2359']);
+  }
   try {
-    const first = await call(LIST_OP, key, 1, 100, from, to);
-    const rows = [...first.items];
-    const pages = Math.min(6, Math.ceil(first.total / 100));
-    for (let p = 2; p <= pages; p++) rows.push(...(await call(LIST_OP, key, p, 100, from, to)).items);
+    const rows = [];
+    for (const [from, to] of windows) {
+      const first = await call(LIST_OP, key, 1, 100, from, to);
+      rows.push(...first.items);
+      const pages = Math.min(3, Math.ceil(first.total / 100));
+      for (let p = 2; p <= pages; p++) rows.push(...(await call(LIST_OP, key, p, 100, from, to)).items);
+      if (!rows.length && first.raw && windows[0][0] === from) var rawFirst = first.raw;
+    }
 
     // 참가 가능 지역 (따로 조회, 실패해도 목록은 보여 줌)
     const regionMap = new Map();
     let regionError = '';
     try {
-      const r1 = await call(REGION_OP, key, 1, 500, from, to);
-      const rr = [...r1.items];
-      const rp = Math.min(4, Math.ceil(r1.total / 500));
-      for (let p = 2; p <= rp; p++) rr.push(...(await call(REGION_OP, key, p, 500, from, to)).items);
-      rr.forEach((x) => {
-        const k = String(x.bidNtceNo || '') + '-' + String(x.bidNtceOrd || '0');
-        const name = x.prtcptPsblRgnNm || x.rgnNm || '';
-        if (!regionMap.has(k)) regionMap.set(k, []);
-        if (name) regionMap.get(k).push(name);
-      });
+      for (const [from, to] of windows) {
+        const r1 = await call(REGION_OP, key, 1, 100, from, to);
+        const rr = [...r1.items];
+        const rp = Math.min(5, Math.ceil(r1.total / 100));
+        for (let p = 2; p <= rp; p++) rr.push(...(await call(REGION_OP, key, p, 100, from, to)).items);
+        rr.forEach((x) => {
+          const k = String(x.bidNtceNo || '') + '-' + String(x.bidNtceOrd || '0');
+          const name = x.prtcptPsblRgnNm || x.rgnNm || '';
+          if (!regionMap.has(k)) regionMap.set(k, []);
+          if (name) regionMap.get(k).push(name);
+        });
+      }
     } catch (e) { regionError = String(e.message || e); }
 
     const seen = new Map();
@@ -91,7 +102,7 @@ export async function GET() {
     return NextResponse.json({
       source: 'nara', fetchedAt: new Date().toISOString(), bids, regionError,
       fieldSample: rows[0] ? Object.keys(rows[0]).slice(0, 60) : [],
-      rawWhenEmpty: rows.length ? undefined : first.raw,
+      rawWhenEmpty: rows.length ? undefined : rawFirst,
     }, { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=600' } });
   } catch (e) {
     return NextResponse.json({ source: 'none', bids: null, error: String(e.message || e) }, { headers: { 'Cache-Control': 'no-store' } });
