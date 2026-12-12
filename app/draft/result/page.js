@@ -49,7 +49,7 @@ export default function ResultPage() {
       <div className="card empty empty-art" style={{ marginTop: 24 }}>
         <img src="/img/draft-start.webp" alt="" width="480" height="380" />
         <b>만든 제안서가 없어요</b>
-        <p className="small">신청서 초안의 빈칸을 모두 채운 뒤 양식을 고르고 '다음'을 눌러 주세요.</p>
+        <p className="small">신청서 초안을 쓴 뒤 아래쪽에서 양식을 고르고 '다음'을 눌러 주세요. 빈칸이 남아 있어도 만들 수 있어요.</p>
         <Link href={id ? '/draft?id=' + encodeURIComponent(id) : '/draft'} className="btn ghost">신청서 초안으로</Link>
       </div>
     );
