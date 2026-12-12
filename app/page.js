@@ -15,11 +15,14 @@ export default function HomePage() {
     <>
       <div className="grid-2">
         <section className="hero" aria-label="요약">
+          <div className="hero-text">
           <p>{saved ? '내 조건으로 지금 신청할 수 있는 공고' : '샘플 조건으로 본 신청 가능 공고'}</p>
           <div className="big">{s.eligible}<small>건</small></div>
           <div>
             <Link href="/grants" className="cta">공고 보기 <Icon name="arrow" size={18} /></Link>
           </div>
+          </div>
+          <img className="hero-img" src="/img/home-hero.webp" alt="" width="640" height="467" />
         </section>
 
         <section className="card" aria-label="내 사업체">
