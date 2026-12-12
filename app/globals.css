@@ -324,3 +324,51 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--g
   .preview-card { display: block; }
   .sticky-actions { display: none; }
 }
+
+/* 표준 제안서 문서 (A4) */
+.doc { font-family: var(--doc-font); color: #000; font-size: var(--doc-body); line-height: var(--doc-lh); letter-spacing: 0; word-break: keep-all; }
+.doc-page { width: 210mm; min-height: 297mm; padding: var(--doc-pad); background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); box-sizing: border-box; }
+.doc-page + .doc-page { margin-top: 16px; }
+.doc-title { font-size: var(--doc-h1); font-weight: 700; text-align: center; margin: 0 0 8mm; line-height: 1.4; }
+.doc-header { display: flex; justify-content: space-between; border-bottom: 1px solid var(--doc-acc); padding-bottom: 2mm; margin-bottom: 6mm; font-size: 9pt; color: #333; }
+.doc-cover { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.doc-cover h1 { font-size: 22pt; margin: 6mm 0; line-height: 1.4; }
+.doc-cover-sub { font-size: 12pt; margin: 0; }
+.doc-cover-meta { font-size: 12pt; margin-top: 40mm; }
+.doc-sec { margin-top: 7mm; }
+.doc-h { display: flex; align-items: baseline; gap: 2mm; font-size: var(--doc-h2); font-weight: 700; margin: 0 0 3mm; line-height: 1.4; }
+.doc-no { flex: none; }
+.doc-underline .doc-h { border-bottom: 1.5px solid var(--doc-acc); padding-bottom: 1.5mm; }
+.doc-band .doc-h { background: var(--doc-acc); color: #fff; padding: 1.5mm 3mm; }
+.doc-box .doc-h { border: 1px solid #000; padding: 1.5mm 3mm; background: var(--doc-th); }
+.doc-leftbar .doc-h { border-left: 4px solid var(--doc-acc); padding-left: 3mm; }
+.doc-lead { font-weight: 700; margin: 0 0 2mm; }
+.doc-p { margin: 0 0 2mm; }
+.doc-ul { margin: 0 0 2mm; padding-left: 5mm; }
+.doc-ul li { margin: 0; }
+.doc-table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 10pt; line-height: 1.5; }
+.doc-table th, .doc-table td { border: 1px solid #000; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+.doc-table th { background: var(--doc-th); font-weight: 700; text-align: center; }
+.doc-summary { border: 1.5px solid var(--doc-acc); padding: 3mm 4mm; margin-bottom: 4mm; }
+.doc-summary > b { display: block; font-size: var(--doc-h2); margin-bottom: 1mm; }
+.doc-summary p { margin: 0 0 1mm; font-weight: 700; }
+
+/* 양식 고르기 */
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-3); }
+.tpl-card { background: #fff; border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; display: flex; flex-direction: column; }
+.tpl-card.on { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+.tpl-thumb { display: block; width: 100%; height: 300px; overflow: hidden; border: 0; padding: 12px 0 0; background: var(--gray-10); cursor: zoom-in; position: relative; }
+.tpl-scale { transform: scale(.32); transform-origin: top center; width: 210mm; position: absolute; left: 50%; margin-left: -105mm; top: 12px; pointer-events: none; }
+.tpl-info { padding: var(--sp-4); display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.tpl-info b { font-size: 16px; }
+.tpl-info p { margin: 0; font-size: 14px; color: var(--gray-70); line-height: 1.5; flex: 1; }
+.tpl-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
+.tpl-actions .btn-outline { flex: 1; justify-content: center; }
+.btn-outline.picked { background: var(--primary); border-color: var(--primary); color: #fff; }
+.tpl-modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55); display: flex; align-items: stretch; justify-content: center; padding: 16px; }
+.tpl-modal-in { background: var(--gray-10); border-radius: var(--r-xl); width: 100%; max-width: 900px; display: flex; flex-direction: column; overflow: hidden; }
+.tpl-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+.tpl-modal-body { overflow: auto; padding: 16px; flex: 1; }
+.tpl-modal-body .doc-page { margin: 0 auto; }
+@media (max-width: 599px) { .tpl-modal { padding: 0; } .tpl-modal-in { border-radius: 0; } .tpl-modal-body .doc { zoom: .5; } }
+.tpl-scale { text-align: left; }

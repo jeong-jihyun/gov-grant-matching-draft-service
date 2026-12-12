@@ -213,6 +213,7 @@ export default function DraftPage() {
             <div className="card-head"><b>내보내기</b></div>
             <button type="button" className="btn" onClick={copy}>초안 전체 복사</button>
             <button type="button" className="btn ghost" onClick={download}>텍스트 파일로 받기</button>
+            <Link href={'/draft/templates?id=' + encodeURIComponent(id)} className="btn ghost">제안서 양식 10종 보기</Link>
             <button type="button" className="linkbtn" style={{ marginTop: 12 }} onClick={resetDraft}>처음 틀로 되돌리기</button>
           </section>
           <section className="card preview-card">
