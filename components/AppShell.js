@@ -20,7 +20,7 @@ export default function AppShell({ children }) {
   return (
     <div className="shell">
       <aside className="side" aria-label="주 메뉴">
-        <Link href="/" className="logo"><span className="mark">알</span>알맞춤<small>지원사업 매칭</small></Link>
+        <Link href="/" className="logo"><img src="/logo.png" alt="" className="mark" width="32" height="32" />알맞춤<small>지원사업 매칭</small></Link>
         <nav>
           {TABS.map((t) => (
             <Link key={t.href} href={t.href} className={isActive(path, t.href) ? 'on' : ''}>
@@ -33,7 +33,7 @@ export default function AppShell({ children }) {
 
       <header className="top">
         <div className="top-in">
-          <Link href="/" className="logo"><span className="mark">알</span>알맞춤<small>지원사업 매칭</small></Link>
+          <Link href="/" className="logo"><img src="/logo.png" alt="" className="mark" width="32" height="32" />알맞춤<small>지원사업 매칭</small></Link>
         </div>
       </header>
 

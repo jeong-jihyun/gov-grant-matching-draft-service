@@ -27,7 +27,7 @@ button { cursor: pointer; }
 .top { position: sticky; top: 0; z-index: 5; width: 100%; height: 56px; background: #fff; border-bottom: 1px solid var(--line); }
 .top-in { display: flex; align-items: center; height: 100%; max-width: 640px; margin: 0 auto; padding: 0 var(--sp-5); }
 .logo { display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 700; font-size: 19px; letter-spacing: -.3px; color: var(--gray-90); }
-.mark { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-md); background: var(--primary); color: #fff; font-size: 14px; font-weight: 700; }
+.mark { display: block; width: 32px; height: 32px; object-fit: contain; flex: none; }
 .logo small { font-size: 13px; font-weight: 500; color: var(--gray-60); }
 @media (max-width: 359px) { .logo small { display: none; } }
 .notice { display: flex; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-4) var(--sp-5) 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: var(--info-bg); border: 1px solid #D3EBFD; color: var(--info); font-size: 15px; line-height: 1.45; }
