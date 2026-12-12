@@ -6,6 +6,7 @@ import { useProfile } from '@/lib/useProfile';
 import { useGrants, useBids } from '@/lib/useGrants';
 import { statusOf, DdayChip } from '@/components/GrantRow';
 import Icon from '@/components/Icon';
+import { SkeletonBlock } from '@/components/Loading';
 
 function range(min, max, unit, lt) {
   if (min === undefined && max === undefined && lt === undefined) return '제한 없음';
@@ -55,7 +56,7 @@ export default function GrantDetailPage() {
   const bAll = useBids(profile, ready);
   const g = isBid ? bAll : gAll;
 
-  if (g.loading) return <p className="muted" style={{ marginTop: 24 }}>공고를 불러오는 중…</p>;
+  if (g.loading) return (<><div style={{ height: 24 }} /><SkeletonBlock lines={4} label="공고를 불러오는 중" /><SkeletonBlock lines={5} /></>);
   const r = g.results.find((x) => x.id === id);
   if (!r) {
     return (

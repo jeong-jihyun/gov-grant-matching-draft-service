@@ -5,6 +5,7 @@ import { useProfile } from '@/lib/useProfile';
 import { useGrants } from '@/lib/useGrants';
 import GrantRow from '@/components/GrantRow';
 import BidList from '@/components/BidList';
+import { SkeletonRows } from '@/components/Loading';
 
 const FILTERS = [
   { key: 'all', label: '전체' },
@@ -52,7 +53,7 @@ export default function GrantsPage() {
             {FILTERS.map((f) => (
               <button key={f.key} type="button" role="tab" aria-selected={filter === f.key}
                 className={filter === f.key ? 'on' : ''} onClick={() => setFilter(f.key)}>
-                {f.label}<span>{counts[f.key] || 0}</span>
+                {f.label}<span>{g.loading ? "·" : counts[f.key] || 0}</span>
               </button>
             ))}
           </div>
@@ -65,7 +66,7 @@ export default function GrantsPage() {
       </div>
 
       {g.loading ? (
-        <p className="muted" style={{ marginTop: 16 }}>공고를 불러오는 중…</p>
+        <SkeletonRows label="지원사업 공고를 불러오는 중" />
       ) : g.errors.length ? (
         <div className="card empty" style={{ marginTop: 12 }}>
           <b>내 조건을 먼저 확인해 주세요</b>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useBids } from '@/lib/useGrants';
 import { useKeywords } from '@/lib/useKeywords';
 import GrantRow from './GrantRow';
+import { SkeletonRows, Spinner } from './Loading';
 
 const FILTERS = [
   { key: 'all', label: '전체' },
@@ -69,15 +70,15 @@ export default function BidList({ profile, ready, saved }) {
         <div className="seg" role="tablist" aria-label="참가 가능 여부로 거르기" style={{ marginTop: 12 }}>
           {FILTERS.map((f) => (
             <button key={f.key} type="button" role="tab" aria-selected={filter === f.key} className={filter === f.key ? 'on' : ''} onClick={() => setFilter(f.key)}>
-              {f.label}<span>{counts[f.key] || 0}</span>
+              {f.label}<span>{b.loading ? "·" : counts[f.key] || 0}</span>
             </button>
           ))}
         </div>
-        <p className="src-line">{b.refreshing && <span className="refreshing">새 공고 확인 중 · </span>}출처 <b>조달청 나라장터</b> · 최근 {days}일 게시·마감 전 용역 {b.total ? b.total.toLocaleString() + '건 중 ' + byWords.length + '건' : ''} · 내 지역 {profile.region} <Link href="/profile" className="text-link">바꾸기</Link></p>
+        <p className="src-line">{b.refreshing && <span className="refreshing"><Spinner size={12} label="새 공고 확인 중" /> · </span>}출처 <b>조달청 나라장터</b> · 최근 {days}일 게시·마감 전 용역 {b.total ? b.total.toLocaleString() + '건 중 ' + byWords.length + '건' : ''} · 내 지역 {profile.region} <Link href="/profile" className="text-link">바꾸기</Link></p>
       </div>
 
       {b.loading ? (
-        <p className="muted" style={{ marginTop: 16 }}>입찰공고를 불러오는 중…</p>
+        <SkeletonRows label={'나라장터에서 최근 ' + days + '일 용역 공고를 찾는 중'} />
       ) : !b.ok ? (
         <div className="card empty empty-art" style={{ marginTop: 12 }}>
           <img src="/img/empty-grants.webp" alt="" width="480" height="320" />

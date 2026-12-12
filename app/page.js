@@ -4,12 +4,13 @@ import Core from '@/lib/core';
 import { useProfile } from '@/lib/useProfile';
 import { useGrants } from '@/lib/useGrants';
 import GrantRow from '@/components/GrantRow';
+import { SkeletonRows, SkeletonBlock, Spinner } from '@/components/Loading';
 import Icon from '@/components/Icon';
 
 export default function HomePage() {
   const { ready, saved, profile } = useProfile();
   const g = useGrants(profile, ready);
-  if (!ready) return <p className="muted">불러오는 중…</p>;
+  if (!ready) return <SkeletonBlock lines={4} label="불러오는 중" />;
 
   const s = g.summary;
   const urgent = g.results.filter((x) => x.status === 'eligible' && x.urgent).slice(0, 3);
@@ -23,7 +24,7 @@ export default function HomePage() {
         <section className="hero" aria-label="요약">
           <div className="hero-text">
           <p>{saved ? '내 조건으로 지금 신청할 수 있는 공고' : '샘플 조건으로 본 신청 가능 공고'}</p>
-          <div className="big">{s.eligible}<small>건</small></div>
+          <div className="big">{g.loading ? <Spinner size={28} /> : s.eligible}<small>건</small></div>
           <div>
             <Link href="/grants" className="cta">공고 보기 <Icon name="arrow" size={18} /></Link>
           </div>
@@ -47,13 +48,13 @@ export default function HomePage() {
       </div>
 
       <div className="counts">
-        <div><b style={{ color: 'var(--ok)' }}>{s.eligible}</b><span>신청 가능</span></div>
-        <div><b style={{ color: 'var(--bad)' }}>{s.ineligible}</b><span>자격 안 맞음</span></div>
-        <div><b style={{ color: 'var(--off)' }}>{s.closed}</b><span>마감</span></div>
+        <div><b style={{ color: 'var(--ok)' }}>{g.loading ? <span className="sk sk-num" /> : s.eligible}</b><span>신청 가능</span></div>
+        <div><b style={{ color: 'var(--bad)' }}>{g.loading ? <span className="sk sk-num" /> : s.ineligible}</b><span>자격 안 맞음</span></div>
+        <div><b style={{ color: 'var(--off)' }}>{g.loading ? <span className="sk sk-num" /> : s.closed}</b><span>마감</span></div>
       </div>
 
       <h2>마감 임박 <span className="muted small">신청 가능 · 7일 이내</span></h2>
-      {g.loading ? <p className="muted">공고를 불러오는 중…</p> : urgent.length ? (
+      {g.loading ? <SkeletonRows count={2} label="마감 임박 공고를 찾는 중" /> : urgent.length ? (
         <div className="grant-list" style={{ marginTop: 0 }}>{urgent.map((x) => <GrantRow key={x.id} r={x} />)}</div>
       ) : (
         <p className="info" style={{ margin: 0 }}>7일 안에 마감되는 신청 가능 공고는 없어요.</p>

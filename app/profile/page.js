@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Core from '@/lib/core';
 import { useProfile, seoulToday } from '@/lib/useProfile';
+import { SkeletonBlock } from '@/components/Loading';
 
 const FIELD_OF = [['업종', 'industry'], ['업력', 'bizYears'], ['지역', 'region'], ['직원', 'employees'], ['대표', 'repAge'], ['오늘', 'today']];
 
@@ -25,7 +26,7 @@ export default function ProfilePage() {
   useEffect(() => { if (ready) setForm({ ...profile }); }, [ready, profile]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2200); return () => clearTimeout(t); }, [toast]);
 
-  if (!form) return <p className="muted">불러오는 중…</p>;
+  if (!form) return <SkeletonBlock lines={6} label="내 조건을 불러오는 중" />;
 
   const set = (k) => (e) => {
     const v = e.target.value;
