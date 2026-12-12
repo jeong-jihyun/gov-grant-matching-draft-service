@@ -248,3 +248,8 @@ test('업종 검색어 거르기', () => {
   assert.ok(!NARA.matchKeywords({ name: '청사 청소 용역' }, NARA.KEYWORDS['정보통신업']));
   assert.ok(NARA.matchKeywords({ name: '무엇이든' }, []));
 });
+test('나라장터: 참가 제한 여부 N이면 지역 제한 없음', () => {
+  const b = NARA.fromNara({ bidNtceNo: 'B', bidNtceNm: 'x', bidClseDt: '2026-12-20 10:00:00', bidPrtcptLmtYn: 'N' }, []);
+  assert.deepStrictEqual(b.regions, []);
+  assert.ok(!b.unknown.some(x => x.includes('지역')));
+});
