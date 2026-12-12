@@ -115,11 +115,18 @@ export default function GrantDetailPage() {
               ))}
             </tbody>
           </table>
-          {r.reasons.length > 0 && (
-            <ul className="reason-list">
-              {r.reasons.map((x) => <li key={x}>{x}</li>)}
+          {r.status === 'ineligible' && (
+            <ul className="issue-list">
+              {Core.explain(r, profile).items.map((i) => (
+                <li key={i.text}>
+                  <span className={'chip issue-' + i.cls}>{i.tag}</span>
+                  <p className="issue-text">{i.text}</p>
+                  <p className="issue-tip">{i.tip}</p>
+                </li>
+              ))}
             </ul>
           )}
+          {r.status === 'ineligible' && !isBid && <Link href="/reasons" className="text-link" style={{ display: 'inline-block', marginTop: 12 }}>다른 공고의 안 맞는 이유도 보기</Link>}
         </section>
       </div>
 

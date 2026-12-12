@@ -11,6 +11,7 @@ const GROUPS = [
   { label: '서비스', tabs: [
     { href: '/', label: '홈', icon: 'home' },
     { href: '/grants', label: '공고', icon: 'list' },
+    { href: '/reasons', label: '안 맞는 이유', icon: 'alert', sideOnly: true },
     { href: '/profile', label: '내 조건', icon: 'user' },
     { href: '/draft', label: '신청서 초안', short: '초안', icon: 'doc' },
   ] },
@@ -18,7 +19,7 @@ const GROUPS = [
     { href: '/my', label: '마이', icon: 'my' },
   ] },
 ];
-const TABS = GROUPS.flatMap((g) => g.tabs);
+const TABS = GROUPS.flatMap((g) => g.tabs).filter((t) => !t.sideOnly);
 
 function isActive(path, href) {
   return href === '/' ? path === '/' : path.startsWith(href);

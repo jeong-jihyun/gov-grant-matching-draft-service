@@ -253,3 +253,23 @@ test('나라장터: 참가 제한 여부 N이면 지역 제한 없음', () => {
   assert.deepStrictEqual(b.regions, []);
   assert.ok(!b.unknown.some(x => x.includes('지역')));
 });
+
+// ---- 3단계: 안 맞는 이유 ----
+test('안 맞는 이유 분류: 업력 부족은 시간이 지나면, 업종은 바꿀 수 없음, 직원 수는 바꿀 수 있음', () => {
+  const p = Object.assign(P(), { today: '2026-12-12' });
+  const ex = (g) => C.explain(C.evaluate(p, G(g)), p);
+  const t = ex({ minBizYears: 3 });
+  assert.strictEqual(t.worst, 'time'); assert.ok(t.almost);
+  assert.strictEqual(t.items[0].when, '2027-12'); // 업력 2년 → 1년 뒤
+  assert.strictEqual(ex({ industries: ['제조업'] }).worst, 'fixed');
+  assert.ok(!ex({ industries: ['제조업'] }).almost);
+  const a = ex({ minEmployees: 5 });
+  assert.strictEqual(a.worst, 'adjust'); assert.ok(a.items[0].tip.includes('2명 더'));
+  assert.strictEqual(ex({ maxRepAge: 30 }).worst, 'fixed');
+  assert.strictEqual(ex({ minRepAge: 40, industries: ['제조업'] }).worst, 'fixed');
+});
+test('안 맞는 이유: 마감 전에 맞는지 안내', () => {
+  const p = Object.assign(P(), { today: '2026-12-12', bizYears: 2.9 });
+  const r = C.evaluate(p, G({ minBizYears: 3, deadline: '2027-03-31' }));
+  assert.ok(C.explain(r, p).items[0].tip.includes('이번 마감 전에'));
+});

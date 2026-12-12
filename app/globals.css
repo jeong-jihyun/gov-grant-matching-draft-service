@@ -268,3 +268,22 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--g
 @media (prefers-reduced-motion: reduce) { .spinner, .sk { animation-duration: 3s; } }
 .sk-num { display: inline-block; width: 28px; height: 28px; vertical-align: middle; }
 .auto-more { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); min-height: 56px; margin-top: var(--sp-3); }
+
+/* 안 맞는 이유 */
+.reason-summary .top-reasons { margin: 0 0 var(--sp-3); padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
+.reason-summary .top-reasons li { font-size: 15px; color: var(--gray-70); }
+.reason-summary .top-reasons b { color: var(--gray-90); }
+.reason-summary .top-reasons .num { color: var(--bad); }
+.reason-seg { margin-top: var(--sp-4); }
+.reason-seg button:disabled { opacity: .45; }
+.group-desc { margin: var(--sp-2) 0 0; font-size: 14px; color: var(--gray-60); }
+.reason-card { padding-right: var(--sp-5); }
+.issue-list { list-style: none; margin: var(--sp-3) 0 0; padding: var(--sp-3) 0 0; border-top: 1px solid var(--line-light); display: grid; gap: var(--sp-3); }
+.issue-text { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: var(--gray-90); }
+.issue-tip { margin: 2px 0 0; font-size: 14px; color: var(--gray-70); line-height: 1.5; }
+.chip.issue-time { background: var(--info-bg); color: var(--info); }
+.chip.issue-adjust { background: var(--warn-bg); color: var(--warn); }
+.chip.issue-fixed { background: var(--bad-bg); color: var(--bad); }
+.reason-link { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: var(--bad-bg); color: var(--bad); font-size: 15px; font-weight: 600; }
+.reason-summary .card-head { flex-wrap: wrap; row-gap: 2px; }
+.reason-summary .card-head b { white-space: nowrap; }

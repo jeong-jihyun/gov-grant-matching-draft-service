@@ -68,6 +68,9 @@ export default function GrantsPage() {
         </p>
       </div>
 
+      {!g.loading && g.summary.ineligible > 0 && (
+        <Link href="/reasons" className="reason-link">자격이 안 맞는 공고 {g.summary.ineligible}건 · 이유 한눈에 보기<span aria-hidden="true">›</span></Link>
+      )}
       {g.loading ? (
         <SkeletonRows label="지원사업 공고를 불러오는 중" />
       ) : g.errors.length ? (
