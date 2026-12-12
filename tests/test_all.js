@@ -308,5 +308,5 @@ test('양식 10종과 번호 표기', () => {
   assert.strictEqual(TPL.label(TPL.byId('t03'), 1), 'Ⅱ.');
   assert.strictEqual(TPL.label(TPL.byId('t07'), 0), '①');
   assert.strictEqual(TPL.byId('없음').id, 't01');
-  assert.ok(RULES.systemPrompt().includes('지어내지 않는다'));
+  assert.ok(RULES.systemPrompt().includes('새로 만들거나 예시로 채우지 않는다'));
 });

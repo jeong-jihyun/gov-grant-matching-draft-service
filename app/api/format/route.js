@@ -81,17 +81,6 @@ export async function POST(req) {
 // 배포 후 AI 연결 확인용 (아주 짧은 호출, 결과 내용은 돌려주지 않음)
 export async function GET(req) {
   const sp = new URL(req.url).searchParams;
-  if (sp.get('sample') === '1') { // 견본 초안으로 끝까지 만들어 보기 (구성만 돌려줌)
-    const Core = (await import('@/lib/core')).default;
-    const g = Core.SAMPLE_GRANTS[3];
-    const p = { industry: '음식점업', region: '서울', bizYears: 2, employees: 3, repAge: 34, today: '2026-12-12' };
-    const paras = Core.fillCommon(Core.draftApplication(p, Object.assign({}, g, { deadline: '2027-01-09' })).paragraphs, { '상호명': '맛나식당', '성명': '홍길동' });
-    const t0 = Date.now();
-    const r = await callAI(RULES.systemPrompt(), RULES.userPrompt({ grant: g, profile: p, paragraphs: paras }), 8000);
-    if (!r.ok) return NextResponse.json({ ok: false, status: r.status, body: String(r.body).slice(0, 300) });
-    try { const d = RULES.parseDoc(r.content); return NextResponse.json({ ok: true, ms: Date.now() - t0, model: r.model, title: d.title, sections: d.sections.map((x) => x.no + '.' + x.title + ' (' + x.blocks.length + ')'), notes: d.notes, first: d.sections[0] }); }
-    catch (e) { return NextResponse.json({ ok: false, parse: String(e.message), len: (r.content || '').length, tail: String(r.content || '').slice(-200) }); }
-  }
   if (sp.get('check') !== '1') return NextResponse.json({ ok: true });
   try {
     const r = await callAI('짧게 답한다.', '답: OK', 20);
