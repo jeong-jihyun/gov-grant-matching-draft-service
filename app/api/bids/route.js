@@ -6,8 +6,9 @@ export const dynamic = 'force-dynamic';
 export const preferredRegion = 'icn1';
 
 const BASE = 'https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/'; // 2026-11 개정 End Point
-const LIST_OP = 'getBidPblancListInfoServc';
-const REGION_OP = 'getBidPblancListInfoPrtcptPsblRgn';
+// 새 버전(Service02)은 기능 이름 뒤에 02가 붙을 수 있어 후보를 차례로 시도하고, 맞는 이름을 기억한다.
+const LIST_OP = ['getBidPblancListInfoServc02', 'getBidPblancListInfoServc'];
+const REGION_OP = ['getBidPblancListInfoPrtcptPsblRgn02', 'getBidPblancListInfoPrtcptPsblRgn'];
 
 function kst(offsetDays = 0) {
   const d = new Date(Date.now() + 9 * 3600 * 1000 + offsetDays * 86400000);
@@ -24,7 +25,16 @@ function itemsOf(json) {
   return { items: items || [], total: Number(body.totalCount || 0) };
 }
 
-async function call(op, key, page, rows, from, to) {
+async function call(ops, key, page, rows, from, to) {
+  let lastErr;
+  for (const op of ops) {
+    try { const r = await callOne(op, key, page, rows, from, to); if (ops[0] !== op) { ops.splice(ops.indexOf(op), 1); ops.unshift(op); } return r; }
+    catch (e) { lastErr = e; if (!String(e.message).includes('NO_OPENAPI_SERVICE')) throw e; }
+  }
+  throw lastErr;
+}
+
+async function callOne(op, key, page, rows, from, to) {
   const q = new URLSearchParams({ serviceKey: key, pageNo: String(page), numOfRows: String(rows), inqryDiv: '1', inqryBgnDt: from, inqryEndDt: to, type: 'json' });
   const res = await fetch(BASE + op + '?' + q.toString(), { cache: 'no-store' });
   const text = await res.text();
