@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import NARA from '@/lib/nara';
 import { useBids } from '@/lib/useGrants';
 import { useKeywords } from '@/lib/useKeywords';
 import GrantRow from './GrantRow';
@@ -14,13 +13,13 @@ const FILTERS = [
 
 // 나라장터 용역 입찰공고 목록 (내 업종 검색어로 거르기)
 export default function BidList({ profile, ready, saved }) {
-  const b = useBids(profile, ready);
   const { words, save, reset } = useKeywords(profile.industry);
   const [filter, setFilter] = useState('all');
   const [draft, setDraft] = useState('');
   const [useWords, setUseWords] = useState(true);
+  const b = useBids(profile, ready, words, useWords);
 
-  const byWords = b.results.filter((r) => !useWords || NARA.matchKeywords(r.grant, words));
+  const byWords = b.results;
   const counts = { all: byWords.length, eligible: byWords.filter((r) => r.status === 'eligible').length, ineligible: byWords.filter((r) => r.status === 'ineligible').length };
   const list = byWords.filter((r) => filter === 'all' || r.status === filter);
 
@@ -56,7 +55,7 @@ export default function BidList({ profile, ready, saved }) {
             </button>
           ))}
         </div>
-        <p className="src-line">출처 <b>조달청 나라장터</b> · 최근 7일 게시, 마감 전 용역 공고 · 내 지역 {profile.region} <Link href="/profile" className="text-link">바꾸기</Link></p>
+        <p className="src-line">출처 <b>조달청 나라장터</b> · 최근 7일 게시·마감 전 용역 {b.total ? b.total.toLocaleString() + '건 중 ' + byWords.length + '건' : ''} · 내 지역 {profile.region} <Link href="/profile" className="text-link">바꾸기</Link></p>
       </div>
 
       {b.loading ? (
