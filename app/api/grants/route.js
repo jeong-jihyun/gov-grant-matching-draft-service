@@ -18,7 +18,7 @@ async function fetchPage(key, page, withCond, today) {
     q.set('cond[rcrt_prgs_yn::EQ]', 'Y');
     q.set('cond[pbanc_rcpt_end_dt::GTE]', today.replace(/-/g, ''));
   }
-  const res = await fetch(BASE + '?' + q.toString(), { next: { revalidate } });
+  const res = await fetch(BASE + '?' + q.toString(), { cache: 'no-store' }); // 성공 결과는 아래 Cache-Control로 30분 재사용
   const text = await res.text();
   let json;
   try { json = JSON.parse(text); } catch (e) { throw new Error('응답을 읽을 수 없음 (' + res.status + '): ' + text.slice(0, 120)); }
