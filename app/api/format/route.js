@@ -5,7 +5,7 @@ import { getVercelOidcToken } from '@vercel/oidc';
 import RULES from '@/lib/proposalRules';
 
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const GW_MODEL = process.env.AI_MODEL || 'anthropic/claude-sonnet-5';
 // 무료 등급 Flash 계열을 차례로 시도 (없는 모델이면 다음 것)
@@ -14,7 +14,7 @@ let geminiPick = 0;
 
 async function callGemini(system, user, maxTokens) {
   const key = process.env.GEMINI_API_KEY;
-  let last = '';
+  let last = '', thinkOff = false;
   for (let i = geminiPick; i < GEMINI_MODELS.length; i++) {
     const model = GEMINI_MODELS[i];
     const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
@@ -23,10 +23,12 @@ async function callGemini(system, user, maxTokens) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: user }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: maxTokens, responseMimeType: maxTokens > 50 ? 'application/json' : 'text/plain' },
+        generationConfig: Object.assign({ temperature: 0.3, maxOutputTokens: maxTokens, responseMimeType: maxTokens > 50 ? 'application/json' : 'text/plain' },
+          thinkOff ? {} : { thinkingConfig: model.startsWith('gemini-2') ? { thinkingBudget: 0 } : { thinkingLevel: 'low' } }),
       }),
     });
     const text = await res.text();
+    if (res.status === 400 && !thinkOff && /thinking/i.test(text)) { thinkOff = true; i--; continue; } // 생각 설정을 모르는 모델이면 빼고 다시
     if (res.status === 404) { last = text; continue; }
     if (!res.ok) return { ok: false, status: res.status, body: text, model };
     geminiPick = i;
