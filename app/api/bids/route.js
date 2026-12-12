@@ -5,7 +5,7 @@ import NARA from '@/lib/nara';
 export const dynamic = 'force-dynamic';
 export const preferredRegion = 'icn1';
 
-const BASE = 'https://apis.data.go.kr/1230000/ad/BidPublicInfoService/';
+const BASE = 'https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/'; // 2026-11 개정 End Point
 const LIST_OP = 'getBidPblancListInfoServc';
 const REGION_OP = 'getBidPblancListInfoPrtcptPsblRgn';
 
