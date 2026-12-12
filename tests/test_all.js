@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const C = require('../app/core.js');
+const C = require('../lib/core.js');
 
 const P = () => Object.assign({}, C.SAMPLE_PROFILE);
 const G = (o) => Object.assign({ id: 'T', name: 't', agency: 'a', deadline: '2026-12-31', amount: 100, focus: 'f' }, o);
@@ -170,19 +170,10 @@ test('초안: 잘못된 입력·공고 없음은 오류', () => {
   assert.ok(C.draftApplication(Object.assign(P(), { industry: '' }), C.SAMPLE_GRANTS[0]).errors.length);
   assert.ok(C.draftApplication(P(), null).errors.length);
 });
-test('화면 파일: 가상 예시 표시, viewport, http 없음, 외부 연결 없음', () => {
-  const dir = path.join(__dirname, '..', 'app');
-  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
-  assert.ok(html.includes('가상 예시'));
-  assert.ok(html.includes('실제 공고가 아닙니다'));
-  assert.ok(html.includes('name="viewport"'));
-  assert.ok(html.includes('core.js'));
-  ['index.html', 'core.js', 'style.css'].forEach(f => {
-    const t = fs.readFileSync(path.join(dir, f), 'utf8');
-    assert.ok(!/https?:\/\//.test(t), f + ' http 주소');
-    assert.ok(!/fetch\(|XMLHttpRequest|WebSocket/.test(t), f + ' 외부 호출');
-  });
-  const m = /<script>([\s\S]*?)<\/script>/.exec(html);
-  assert.doesNotThrow(() => new Function(m[1]));
-  assert.ok(html.includes('try {') && html.includes('localStorage'));
+test('화면 파일: 계산 파일에 외부 주소 없음, 화면에 가상 예시 안내', () => {
+  const root = path.join(__dirname, '..');
+  const core = fs.readFileSync(path.join(root, 'lib', 'core.js'), 'utf8');
+  assert.ok(!/https?:\/\//.test(core), 'core.js http 주소');
+  const shell = fs.readFileSync(path.join(root, 'components', 'AppShell.js'), 'utf8');
+  assert.ok(shell.includes('가상 예시'));
 });

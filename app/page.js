@@ -1,0 +1,58 @@
+'use client';
+import Link from 'next/link';
+import Core from '@/lib/core';
+import { useProfile } from '@/lib/useProfile';
+import Icon from '@/components/Icon';
+
+export default function HomePage() {
+  const { ready, saved, profile } = useProfile();
+  if (!ready) return <p className="muted">불러오는 중…</p>;
+
+  const r = Core.rank(profile, Core.SAMPLE_GRANTS);
+  const s = Core.summarize(r.results);
+
+  return (
+    <>
+      <div className="grid-2">
+        <section className="hero" aria-label="요약">
+          <p>{saved ? '내 조건으로 지금 신청할 수 있는 공고' : '샘플 조건으로 본 신청 가능 공고'}</p>
+          <div className="big">{s.eligible}<small>건</small></div>
+          <div>
+            <Link href="/grants" className="cta">공고 보기 <Icon name="arrow" size={16} /></Link>
+          </div>
+        </section>
+
+        <section className="card" aria-label="내 사업체">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <b>{saved ? '내 사업체' : '샘플 조건'}</b>
+            <Link href="/profile" className="small" style={{ color: 'var(--primary)', fontWeight: 700 }}>바꾸기</Link>
+          </div>
+          <dl className="kv">
+            <dt>업종·지역</dt><dd className="ellipsis">{profile.industry} · {profile.region}</dd>
+            <dt>업력</dt><dd>{profile.bizYears}년</dd>
+            <dt>직원 수</dt><dd>{profile.employees}명</dd>
+            <dt>대표 나이</dt><dd>{profile.repAge}세</dd>
+            <dt>기준일</dt><dd>{profile.today}</dd>
+          </dl>
+        </section>
+      </div>
+
+      <div className="counts">
+        <div><b style={{ color: 'var(--ok)' }}>{s.eligible}</b><span>신청 가능</span></div>
+        <div><b style={{ color: 'var(--bad)' }}>{s.ineligible}</b><span>자격 안 맞음</span></div>
+        <div><b style={{ color: 'var(--off)' }}>{s.closed}</b><span>마감</span></div>
+      </div>
+
+      <h2>빠른 메뉴</h2>
+      <nav className="quick">
+        <Link href="/profile"><Icon name="user" /><span>조건 입력</span></Link>
+        <Link href="/grants"><Icon name="list" /><span>공고 목록</span></Link>
+        <Link href="/draft"><Icon name="doc" /><span>신청서 초안</span></Link>
+      </nav>
+
+      {!saved && (
+        <p className="info">아직 내 조건을 넣지 않아 샘플 조건(음식점업·서울·업력 2년·직원 3명·대표 34세)으로 보여 드려요.</p>
+      )}
+    </>
+  );
+}
