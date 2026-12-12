@@ -45,3 +45,14 @@ export async function POST(req) {
     return NextResponse.json({ error: '문서를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.', detail: String(e.message || e).slice(0, 200) }, { status: 502 });
   }
 }
+
+// 배포 후 AI 연결 확인용 (아주 짧은 호출, 결과 내용은 돌려주지 않음)
+export async function GET(req) {
+  if (new URL(req.url).searchParams.get('check') !== '1') return NextResponse.json({ ok: true });
+  let token = process.env.AI_GATEWAY_API_KEY || '';
+  try { if (!token) token = await getVercelOidcToken(); } catch (e) { return NextResponse.json({ ok: false, step: 'oidc', error: String(e.message || e).slice(0, 160) }); }
+  const res = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: MODEL, max_tokens: 5, messages: [{ role: 'user', content: '답: OK' }] }) });
+  const t = await res.text();
+  return NextResponse.json({ ok: res.ok, status: res.status, model: MODEL, body: res.ok ? 'ok' : t.slice(0, 300) });
+}

@@ -292,3 +292,21 @@ test('초안: 금액 없는 실제 공고는 지원 한도를 빈칸으로', () 
   assert.ok(d.paragraphs[3].body.includes('[공고문의 지원 한도]'));
   assert.ok(!d.text.includes('공고문 확인이며'));
 });
+
+// ---- 표준 제안서 ----
+const RULES = require('../lib/proposalRules.js');
+const TPL = require('../lib/proposalTemplates.js');
+test('제안서 응답 읽기: 코드블록·앞뒤 말 제거, 잘못된 블록 정리', () => {
+  const raw = '여기 있습니다\n```json\n{"title":"T","sections":[{"no":0,"title":"개요(요약)","lead":"L","blocks":[{"type":"bullets","items":["a"]},{"type":"table","columns":["x"],"rows":[["1"]]},{"type":"zzz"}]}],"notes":["n"]}\n```';
+  const d = RULES.parseDoc(raw);
+  assert.strictEqual(d.sections[0].no, '0');
+  assert.strictEqual(d.sections[0].blocks.length, 2);
+  assert.throws(() => RULES.parseDoc('{"title":"x","sections":[]}'));
+});
+test('양식 10종과 번호 표기', () => {
+  assert.strictEqual(TPL.TEMPLATES.length, 10);
+  assert.strictEqual(TPL.label(TPL.byId('t03'), 1), 'Ⅱ.');
+  assert.strictEqual(TPL.label(TPL.byId('t07'), 0), '①');
+  assert.strictEqual(TPL.byId('없음').id, 't01');
+  assert.ok(RULES.systemPrompt().includes('지어내지 않는다'));
+});

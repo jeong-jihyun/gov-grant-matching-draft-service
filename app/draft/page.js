@@ -6,7 +6,8 @@ import { useProfile } from '@/lib/useProfile';
 import { useGrants } from '@/lib/useGrants';
 import { useDrafts } from '@/lib/useDrafts';
 import { DdayChip, statusOf } from '@/components/GrantRow';
-import { SkeletonRows, SkeletonBlock } from '@/components/Loading';
+import { SkeletonRows, SkeletonBlock, Spinner } from '@/components/Loading';
+import TemplateSelect from '@/components/TemplateSelect';
 
 function stamp(iso) {
   if (!iso) return '';
@@ -86,6 +87,9 @@ export default function DraftPage() {
   const [paras, setParas] = useState(null);
   const [common, setCommon] = useState({ '상호명': '', '성명': '' });
   const [toast, setToast] = useState('');
+  const [tpl, setTpl] = useState('t01');
+  const [making, setMaking] = useState(false);
+  useEffect(() => { try { setTpl(window.localStorage.getItem('prj0092-template') || 't01'); } catch (e) {} }, []);
 
   useEffect(() => { const q = new URLSearchParams(window.location.search).get('id'); if (q) setId(q); }, []);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2200); return () => clearTimeout(t); }, [toast]);
@@ -155,6 +159,24 @@ export default function DraftPage() {
     setParas(Core.fillCommon(paras, common));
     setToast('빈칸에 한 번에 채웠어요');
   };
+  const pickTpl = (v) => { setTpl(v); try { window.localStorage.setItem('prj0092-template', v); } catch (e) {} };
+  const makeProposal = async () => {
+    if (pr.left > 0) { setToast('빈칸 ' + pr.left + '개를 먼저 채워 주세요'); return; }
+    setMaking(true);
+    try {
+      const res = await fetch('/api/format', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ grant: { name: grant.name, agency: grant.agency, focus: grant.focus, deadline: grant.deadline }, profile, paragraphs: paras }) });
+      const j = await res.json();
+      if (!res.ok || !j.doc) throw new Error(j.error || '문서를 만들지 못했어요');
+      const all = JSON.parse(window.localStorage.getItem('prj0092-proposals') || '{}');
+      all[id] = { doc: j.doc, template: tpl, grantName: grant.name, agency: grant.agency, company: common['상호명'] || '', createdAt: j.createdAt };
+      window.localStorage.setItem('prj0092-proposals', JSON.stringify(all));
+      window.location.href = '/draft/result?id=' + encodeURIComponent(id);
+    } catch (e) {
+      setToast(String(e.message || e));
+      setMaking(false);
+    }
+  };
   const resetDraft = () => {
     if (!window.confirm('처음 틀로 되돌릴까요? 고친 내용이 지워져요.')) return;
     setParas(base.paragraphs);
@@ -209,11 +231,19 @@ export default function DraftPage() {
         </div>
 
         <aside className="draft-side">
+          <section className="card next-card">
+            <div className="card-head"><b>표준 제안서 만들기</b><span className="muted small">AI</span></div>
+            <TemplateSelect value={tpl} onChange={pickTpl} />
+            <Link href={'/draft/templates?id=' + encodeURIComponent(id)} className="text-link">10종 크게 비교하기</Link>
+            <button type="button" className="btn" onClick={makeProposal} disabled={making || pr.left > 0}>
+              {making ? <Spinner label="AI가 문서를 다듬는 중 (30초 안팎)" /> : '다음: 이 양식으로 만들기'}
+            </button>
+            {pr.left > 0 && <p className="hint">빈칸 {pr.left}개를 모두 채우면 누를 수 있어요.</p>}
+          </section>
           <section className="card">
             <div className="card-head"><b>내보내기</b></div>
-            <button type="button" className="btn" onClick={copy}>초안 전체 복사</button>
+            <button type="button" className="btn ghost" onClick={copy}>초안 전체 복사</button>
             <button type="button" className="btn ghost" onClick={download}>텍스트 파일로 받기</button>
-            <Link href={'/draft/templates?id=' + encodeURIComponent(id)} className="btn ghost">제안서 양식 10종 보기</Link>
             <button type="button" className="linkbtn" style={{ marginTop: 12 }} onClick={resetDraft}>처음 틀로 되돌리기</button>
           </section>
           <section className="card preview-card">
