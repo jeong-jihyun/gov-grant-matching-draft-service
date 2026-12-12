@@ -8,6 +8,9 @@ import { useDrafts } from '@/lib/useDrafts';
 import { DdayChip, statusOf } from '@/components/GrantRow';
 import { SkeletonRows, SkeletonBlock, Spinner } from '@/components/Loading';
 import TemplateSelect from '@/components/TemplateSelect';
+import Modal from '@/components/Modal';
+import TemplateGallery from '@/components/TemplateGallery';
+import HELP from '@/lib/draftHelp';
 
 function stamp(iso) {
   if (!iso) return '';
@@ -89,6 +92,8 @@ export default function DraftPage() {
   const [toast, setToast] = useState('');
   const [tpl, setTpl] = useState('t01');
   const [making, setMaking] = useState(false);
+  const [gallery, setGallery] = useState(false);
+  const [help, setHelp] = useState(null); // 도움말을 볼 문단 제목
   useEffect(() => { try { setTpl(window.localStorage.getItem('prj0092-template') || 't01'); } catch (e) {} }, []);
 
   useEffect(() => { const q = new URLSearchParams(window.location.search).get('id'); if (q) setId(q); }, []);
@@ -161,7 +166,6 @@ export default function DraftPage() {
   };
   const pickTpl = (v) => { setTpl(v); try { window.localStorage.setItem('prj0092-template', v); } catch (e) {} };
   const makeProposal = async () => {
-    if (pr.left > 0) { setToast('빈칸 ' + pr.left + '개를 먼저 채워 주세요'); return; }
     setMaking(true);
     try {
       const res = await fetch('/api/format', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -176,6 +180,13 @@ export default function DraftPage() {
       setToast(String(e.message || e));
       setMaking(false);
     }
+  };
+  const resetOne = (i) => {
+    const orig = base.paragraphs[i];
+    if (!orig) return;
+    if (!window.confirm('「' + orig.head + '」을 처음 틀로 되돌릴까요? 이 항목에 쓴 내용만 지워져요.')) return;
+    setParas(paras.map((x, j) => (j === i ? { ...x, body: orig.body } : x)));
+    setToast('「' + orig.head + '」을 처음 틀로 되돌렸어요');
   };
   const resetDraft = () => {
     if (!window.confirm('처음 틀로 되돌릴까요? 고친 내용이 지워져요.')) return;
@@ -225,6 +236,10 @@ export default function DraftPage() {
               <section key={p.head} className="card para-card">
                 <div className="card-head"><b>{p.head}</b>{n ? <span className="chip warn">빈칸 {n}</span> : <span className="chip ok">완료</span>}</div>
                 <AutoText label={p.head} value={p.body} onChange={(v) => setParas(paras.map((x, j) => (j === i ? { ...x, body: v } : x)))} />
+                <div className="para-tools">
+                  <button type="button" className="tool-btn" onClick={() => setHelp(p.head)}>작성 도움말</button>
+                  <button type="button" className="tool-btn" onClick={() => resetOne(i)} disabled={base.paragraphs[i] && base.paragraphs[i].body === p.body}>이 항목 처음으로</button>
+                </div>
               </section>
             );
           })}
@@ -234,11 +249,11 @@ export default function DraftPage() {
           <section className="card next-card">
             <div className="card-head"><b>표준 제안서 만들기</b><span className="muted small">AI</span></div>
             <TemplateSelect value={tpl} onChange={pickTpl} />
-            <Link href={'/draft/templates?id=' + encodeURIComponent(id)} className="text-link">10종 크게 비교하기</Link>
-            <button type="button" className="btn" onClick={makeProposal} disabled={making || pr.left > 0}>
+            <button type="button" className="text-link linkish" onClick={() => setGallery(true)}>10종 크게 비교하기</button>
+            <button type="button" className="btn" onClick={makeProposal} disabled={making}>
               {making ? <Spinner label="AI가 문서를 다듬는 중 (30초 안팎)" /> : '다음: 이 양식으로 만들기'}
             </button>
-            {pr.left > 0 && <p className="hint">빈칸 {pr.left}개를 모두 채우면 누를 수 있어요.</p>}
+            {pr.left > 0 && <p className="hint">빈칸 {pr.left}개가 남았어요. 지금 만들면 남은 빈칸은 [확인 필요]로 표시돼요.</p>}
           </section>
           <section className="card">
             <div className="card-head"><b>내보내기</b></div>
@@ -253,6 +268,27 @@ export default function DraftPage() {
         </aside>
       </div>
 
+      {gallery && (
+        <Modal title="제안서 양식 10종 비교" wide onClose={() => setGallery(false)}>
+          <TemplateGallery picked={tpl} onChoose={(v) => { pickTpl(v); setGallery(false); setToast('양식을 바꿨어요'); }} />
+        </Modal>
+      )}
+      {help && HELP.helpFor(help) && (() => { const h = HELP.helpFor(help); const i = paras.findIndex((x) => x.head === help); return (
+        <Modal title={help + ' · 작성 도움말'} onClose={() => setHelp(null)}>
+          <p className="help-goal">{h.goal}</p>
+          <h3 className="help-h">이렇게 쓰세요</h3>
+          <ul className="help-list">{h.how.map((x) => <li key={x}>{x}</li>)}</ul>
+          <h3 className="help-h">예시</h3>
+          <pre className="help-example">{h.example}</pre>
+          <h3 className="help-h">피해야 할 것</h3>
+          <ul className="help-list avoid">{h.avoid.map((x) => <li key={x}>{x}</li>)}</ul>
+          <div className="help-actions">
+            <button type="button" className="btn ghost" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(h.example); setToast('예시를 복사했어요. 내 내용으로 바꿔 쓰세요'); }}>예시 복사</button>
+            <button type="button" className="btn" onClick={() => setHelp(null)}>알겠어요</button>
+          </div>
+          {i >= 0 && <p className="hint" style={{ marginTop: 12 }}>예시는 견본이에요. 그대로 내지 말고 내 사업 내용으로 바꿔 주세요.</p>}
+        </Modal>
+      ); })()}
       <div className="sticky-actions">
         <button type="button" className="btn" onClick={copy}>초안 전체 복사</button>
       </div>

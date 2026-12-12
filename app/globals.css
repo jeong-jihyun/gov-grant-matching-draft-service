@@ -401,3 +401,28 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--g
   .doc-page { box-shadow: none !important; margin: 0 !important; page-break-after: always; min-height: auto; }
   .doc-table, .doc-summary { page-break-inside: avoid; }
 }
+
+/* 공통 팝업 */
+.modal { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal-in { background: #fff; border-radius: var(--r-xl); width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.modal-in.wide { max-width: 1040px; height: 100%; background: var(--gray-5); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+.modal-head b { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modal-actions { display: flex; gap: 8px; flex: none; }
+.modal-body { overflow: auto; padding: var(--sp-5); flex: 1; }
+@media (max-width: 599px) { .modal { padding: 0; align-items: flex-end; } .modal-in { border-radius: var(--r-xl) var(--r-xl) 0 0; max-height: 92dvh; } .modal-in.wide { border-radius: 0; height: 100dvh; max-height: 100dvh; } .modal-body { padding: var(--sp-4); } }
+.gallery-big-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: var(--sp-3); }
+.gallery-big { overflow-x: auto; background: var(--gray-10); border-radius: var(--r-lg); padding: 12px; }
+.gallery-big .doc-page { margin: 0 auto; }
+/* 문단 도구·도움말 */
+.para-tools { display: flex; gap: var(--sp-2); margin-top: var(--sp-3); flex-wrap: wrap; }
+.tool-btn { height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; font-size: 14px; font-weight: 600; color: var(--gray-70); }
+.tool-btn:first-child { color: var(--primary-strong); border-color: var(--primary-10); background: var(--primary-5); }
+.tool-btn:disabled { opacity: .45; cursor: default; }
+.help-goal { margin: 0 0 var(--sp-4); padding: var(--sp-3) var(--sp-4); background: var(--primary-5); border-radius: var(--r-lg); color: var(--primary-dark); font-size: 15px; line-height: 1.6; font-weight: 600; }
+.help-h { font-size: 15px; margin: var(--sp-4) 0 var(--sp-2); }
+.help-list { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7; color: var(--gray-70); }
+.help-list.avoid li::marker { color: var(--bad); }
+.help-example { margin: 0; padding: var(--sp-3) var(--sp-4); background: var(--gray-5); border: 1px solid var(--line); border-radius: var(--r-lg); white-space: pre-wrap; font-family: var(--font); font-size: 14px; line-height: 1.7; color: var(--gray-90); }
+.help-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-5); }
+.help-actions .btn { margin-top: 0; }
