@@ -1,5 +1,79 @@
-import Coming from '@/components/Coming';
-export const metadata = { title: '공고 — 알맞춤' };
-export default function Page() {
-  return <Coming title="공고" stage={2} desc="신청 가능 → 자격 안 맞음 → 마감 순으로 공고를 보여 주고, 누르면 조건별 판정 표가 나옵니다." />;
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { useProfile } from '@/lib/useProfile';
+import { useGrants } from '@/lib/useGrants';
+import GrantRow from '@/components/GrantRow';
+
+const FILTERS = [
+  { key: 'all', label: '전체' },
+  { key: 'eligible', label: '신청 가능' },
+  { key: 'ineligible', label: '자격 안 맞음' },
+  { key: 'closed', label: '마감' },
+];
+
+function timeLabel(iso) {
+  if (!iso) return '';
+  const d = new Date(new Date(iso).getTime() + 9 * 3600 * 1000);
+  return d.toISOString().slice(5, 16).replace('T', ' ').replace('-', '.');
+}
+
+export default function GrantsPage() {
+  const { ready, saved, profile } = useProfile();
+  const g = useGrants(profile, ready);
+  const [filter, setFilter] = useState('all');
+  const [q, setQ] = useState('');
+
+  const counts = { all: g.results.length, ...g.summary };
+  const query = q.trim();
+  const list = g.results.filter((r) =>
+    (filter === 'all' || r.status === filter) &&
+    (!query || (r.grant.name + ' ' + r.grant.agency + ' ' + (r.grant.focus || '')).includes(query)));
+
+  return (
+    <>
+      <p className="eyebrow">SCR-02 · 공고 목록</p>
+      <h1 className="page">공고</h1>
+      <p className="lead">신청 가능 → 자격 안 맞음 → 마감 순서로, 같은 묶음 안에서는 마감이 가까운 공고부터 보여 드려요.</p>
+
+      <div className="card filter-card">
+        <div className="filter-row">
+          <div className="seg" role="tablist" aria-label="상태로 거르기">
+            {FILTERS.map((f) => (
+              <button key={f.key} type="button" role="tab" aria-selected={filter === f.key}
+                className={filter === f.key ? 'on' : ''} onClick={() => setFilter(f.key)}>
+                {f.label}<span>{counts[f.key] || 0}</span>
+              </button>
+            ))}
+          </div>
+          <input className="input search" type="search" placeholder="공고 이름·기관 검색" value={q} onChange={(e) => setQ(e.target.value)} aria-label="공고 검색" />
+        </div>
+        <p className="src-line">
+          출처 <b>{g.source}</b>{g.isReal && g.fetchedAt ? ' · ' + timeLabel(g.fetchedAt) + ' 기준' : ''}
+          {' · '}{saved ? '내 조건' : '샘플 조건'}({profile.industry}·{profile.region}·업력 {profile.bizYears}년) <Link href="/profile" className="text-link">바꾸기</Link>
+        </p>
+      </div>
+
+      {g.loading ? (
+        <p className="muted" style={{ marginTop: 16 }}>공고를 불러오는 중…</p>
+      ) : g.errors.length ? (
+        <div className="card empty" style={{ marginTop: 12 }}>
+          <b>내 조건을 먼저 확인해 주세요</b>
+          <p className="small">{g.errors[0]}</p>
+          <Link href="/profile" className="btn ghost">내 조건 고치기</Link>
+        </div>
+      ) : list.length ? (
+        <div className="grant-list">
+          {list.map((r) => <GrantRow key={r.id} r={r} />)}
+        </div>
+      ) : (
+        <div className="card empty empty-art" style={{ marginTop: 12 }}>
+          <img src="/img/empty-grants.webp" alt="" width="480" height="320" />
+          <b>{query ? '검색어에 맞는 공고가 없어요' : filter === 'eligible' ? '지금 조건으로 신청 가능한 공고가 없어요' : '보여 드릴 공고가 없어요'}</b>
+          <p className="small">{filter === 'eligible' ? '자격 안 맞음 탭에서 어떤 조건이 걸리는지 확인해 보세요.' : '검색어나 필터를 바꿔 보세요.'}</p>
+          {filter !== 'all' && <button type="button" className="btn ghost" onClick={() => { setFilter('all'); setQ(''); }}>전체 공고 보기</button>}
+        </div>
+      )}
+    </>
+  );
 }

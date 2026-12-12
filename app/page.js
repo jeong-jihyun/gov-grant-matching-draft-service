@@ -2,14 +2,17 @@
 import Link from 'next/link';
 import Core from '@/lib/core';
 import { useProfile } from '@/lib/useProfile';
+import { useGrants } from '@/lib/useGrants';
+import GrantRow from '@/components/GrantRow';
 import Icon from '@/components/Icon';
 
 export default function HomePage() {
   const { ready, saved, profile } = useProfile();
+  const g = useGrants(profile, ready);
   if (!ready) return <p className="muted">불러오는 중…</p>;
 
-  const r = Core.rank(profile, Core.SAMPLE_GRANTS);
-  const s = Core.summarize(r.results);
+  const s = g.summary;
+  const urgent = g.results.filter((x) => x.status === 'eligible' && x.urgent).slice(0, 3);
 
   return (
     <>
@@ -48,6 +51,13 @@ export default function HomePage() {
         <div><b style={{ color: 'var(--bad)' }}>{s.ineligible}</b><span>자격 안 맞음</span></div>
         <div><b style={{ color: 'var(--off)' }}>{s.closed}</b><span>마감</span></div>
       </div>
+
+      <h2>마감 임박 <span className="muted small">신청 가능 · 7일 이내</span></h2>
+      {g.loading ? <p className="muted">공고를 불러오는 중…</p> : urgent.length ? (
+        <div className="grant-list" style={{ marginTop: 0 }}>{urgent.map((x) => <GrantRow key={x.id} r={x} />)}</div>
+      ) : (
+        <p className="info" style={{ margin: 0 }}>7일 안에 마감되는 신청 가능 공고는 없어요.</p>
+      )}
 
       <h2>빠른 메뉴</h2>
       <nav className="quick">

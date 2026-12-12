@@ -177,3 +177,50 @@ test('화면 파일: 계산 파일에 외부 주소 없음, 화면에 가상 예
   const shell = fs.readFileSync(path.join(root, 'components', 'AppShell.js'), 'utf8');
   assert.ok(shell.includes('가상 예시'));
 });
+
+// ---- 2단계: 실제 공고(K-Startup) 변환·판정 ----
+const KS = require('../lib/kstartup.js');
+test('업력 미만 기준(maxBizYearsLt)은 경계값 불포함', () => {
+  const g = G({ maxBizYearsLt: 3 });
+  assert.strictEqual(C.evaluate(Object.assign(P(), { bizYears: 2.5 }), g).status, 'eligible');
+  assert.strictEqual(C.evaluate(Object.assign(P(), { bizYears: 3 }), g).status, 'ineligible');
+});
+test('K-Startup 창업 기간 구간 읽기', () => {
+  assert.deepStrictEqual(KS.parseBizEnyy('예비창업자,1년미만,2년미만,3년미만'), { known: true, maxBizYearsLt: 3 });
+  assert.deepStrictEqual(KS.parseBizEnyy('3년미만,5년미만,7년미만'), { known: true, minBizYears: 2, maxBizYearsLt: 7 });
+  assert.deepStrictEqual(KS.parseBizEnyy('예비창업자'), { known: true, maxBizYears: 0 });
+  assert.deepStrictEqual(KS.parseBizEnyy('10년이상'), { known: true, minBizYears: 10 });
+  assert.strictEqual(KS.parseBizEnyy('').known, false);
+});
+test('K-Startup 대상 연령 읽기', () => {
+  assert.deepStrictEqual(KS.parseAge('만 20세 이상 ~ 만 39세 이하'), { known: true, minRepAge: 20, maxRepAge: 39 });
+  assert.deepStrictEqual(KS.parseAge('만 20세 미만,만 20세 이상 ~ 만 39세 이하'), { known: true, maxRepAge: 39 });
+  assert.deepStrictEqual(KS.parseAge('만 40세 이상'), { known: true, minRepAge: 40 });
+  assert.deepStrictEqual(KS.parseAge('전체'), { known: true });
+});
+test('K-Startup 지역 읽기: 전국은 제한 없음, 긴 이름은 줄임', () => {
+  assert.deepStrictEqual(KS.parseRegions('전국'), { regions: [], known: true });
+  assert.deepStrictEqual(KS.parseRegions('서울특별시,경기'), { regions: ['서울', '경기'], known: true });
+  assert.strictEqual(KS.parseRegions('').known, false);
+});
+test('K-Startup 공고 한 건 변환과 판정: 업종·직원 수는 원문 확인', () => {
+  const g = KS.fromKStartup({ pbanc_sn: 123, biz_pbanc_nm: '청년 창업 지원', pbanc_ntrp_nm: '창업진흥원', supt_regin: '서울',
+    biz_enyy: '예비창업자,1년미만,2년미만,3년미만', biz_trgt_age: '만 20세 이상 ~ 만 39세 이하', pbanc_rcpt_end_dt: '20261220',
+    detl_pg_url: 'https://www.k-startup.go.kr/x', supt_biz_clsfc: '사업화' });
+  assert.strictEqual(g.id, 'K123');
+  assert.strictEqual(g.deadline, '2026-12-20');
+  const r = C.evaluate(Object.assign(P(), { today: '2026-12-12' }), g);
+  assert.strictEqual(r.status, 'eligible');
+  assert.ok(r.needsCheck);
+  assert.ok(r.unknown[0].includes('업종'));
+  const old = C.evaluate(Object.assign(P(), { today: '2026-12-12', repAge: 45 }), g);
+  assert.strictEqual(old.status, 'ineligible');
+});
+test('예시 공고 날짜를 오늘 기준으로 옮겨도 판정 결과는 같다', () => {
+  const shifted = C.shiftSamples('2026-12-12');
+  assert.strictEqual(shifted[0].deadline, '2026-12-15');
+  const a = C.rank(C.SAMPLE_PROFILE, C.SAMPLE_GRANTS).results.map(x => x.id + x.status);
+  const b = C.rank(Object.assign(P(), { today: '2026-12-12' }), shifted).results.map(x => x.id + x.status);
+  assert.deepStrictEqual(a, b);
+  assert.strictEqual(C.SAMPLE_GRANTS[0].deadline, '2026-11-20');
+});

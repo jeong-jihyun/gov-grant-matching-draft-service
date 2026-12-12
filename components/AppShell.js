@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Icon from './Icon';
+import { useGrantData } from '@/lib/useGrants';
 
 // 화면은 '가상 예시' 안내를 항상 보여 준다 (시험에서 확인)
 const GROUPS = [
@@ -23,6 +24,8 @@ function isActive(path, href) {
 
 export default function AppShell({ children }) {
   const path = usePathname() || '/';
+  const { data } = useGrantData();
+  const real = !!(data && data.source === 'kstartup' && Array.isArray(data.grants));
   return (
     <div className="shell">
       <header className="top">
@@ -51,7 +54,9 @@ export default function AppShell({ children }) {
       <div className="body">
         <div className="notice" role="note">
           <Icon name="info" size={16} />
-          <span>공고는 <b>가상 예시</b>이며 실제 공고가 아닙니다.</span>
+          {real
+            ? <span>공고 출처: <b>K-Startup(창업진흥원)</b>. 판정은 참고용이니 신청 전 공고문 원문을 꼭 확인하세요.</span>
+            : <span>공고는 <b>가상 예시</b>이며 실제 공고가 아닙니다.</span>}
         </div>
         <main className="main">{children}</main>
       </div>
