@@ -12,8 +12,10 @@ function seoulToday() {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
-async function fetchPage(key, page, withCond, today) {
-  const q = new URLSearchParams({ serviceKey: key, page: String(page), perPage: '100', returnType: 'json' });
+let keyParam = 'serviceKey'; // 일부 안내서는 ServiceKey(대문자)를 씀 — 등록 오류면 한 번 바꿔 시도
+
+async function fetchPage(key, page, withCond, today, retried) {
+  const q = new URLSearchParams({ [keyParam]: key, page: String(page), perPage: '100', returnType: 'json' });
   if (withCond) {
     q.set('cond[rcrt_prgs_yn::EQ]', 'Y');
     q.set('cond[pbanc_rcpt_end_dt::GTE]', today.replace(/-/g, ''));
@@ -22,6 +24,10 @@ async function fetchPage(key, page, withCond, today) {
   const text = await res.text();
   let json;
   try { json = JSON.parse(text); } catch (e) { throw new Error('응답을 읽을 수 없음 (' + res.status + '): ' + text.slice(0, 120)); }
+  if (!retried && text.includes('SERVICE_KEY_IS_NOT_REGISTERED')) {
+    keyParam = keyParam === 'serviceKey' ? 'ServiceKey' : 'serviceKey';
+    return fetchPage(key, page, withCond, today, true);
+  }
   if (!res.ok || !Array.isArray(json.data)) throw new Error('공고를 받지 못함 (' + res.status + '): ' + text.slice(0, 120));
   return json;
 }
