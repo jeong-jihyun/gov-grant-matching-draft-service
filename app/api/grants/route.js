@@ -6,7 +6,10 @@ export const dynamic = 'force-dynamic'; // 오류 결과가 굳어 버리지 않
 const revalidate = 1800; // 성공한 공고 목록은 30분 동안 재사용
 export const preferredRegion = 'icn1';
 
-const BASE = 'https://apis.data.go.kr/B552735/kisedKstartupService01/getAnnouncementInformation01';
+// 공공데이터포털 End Point (2026-11 개정: Service02). 공고 조회 기능 이름은 버전에 따라 01/02 둘 다 시도.
+const BASE = 'https://apis.data.go.kr/B552735/kisedKstartupService02/';
+const OPS = ['getAnnouncementInformation02', 'getAnnouncementInformation01', 'getAnnouncementInformation'];
+let opIndex = 0;
 
 function seoulToday() {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
@@ -20,10 +23,14 @@ async function fetchPage(key, page, withCond, today, retried) {
     q.set('cond[rcrt_prgs_yn::EQ]', 'Y');
     q.set('cond[pbanc_rcpt_end_dt::GTE]', today.replace(/-/g, ''));
   }
-  const res = await fetch(BASE + '?' + q.toString(), { cache: 'no-store' }); // 성공 결과는 아래 Cache-Control로 30분 재사용
+  const res = await fetch(BASE + OPS[opIndex] + '?' + q.toString(), { cache: 'no-store' }); // 성공 결과는 아래 Cache-Control로 30분 재사용
   const text = await res.text();
   let json;
   try { json = JSON.parse(text); } catch (e) { throw new Error('응답을 읽을 수 없음 (' + res.status + '): ' + text.slice(0, 120)); }
+  if ((res.status === 404 || text.includes('NO_OPENAPI_SERVICE') || text.includes('API not found')) && opIndex < OPS.length - 1) {
+    opIndex++;
+    return fetchPage(key, page, withCond, today, retried);
+  }
   if (!retried && text.includes('SERVICE_KEY_IS_NOT_REGISTERED')) {
     keyParam = keyParam === 'serviceKey' ? 'ServiceKey' : 'serviceKey';
     return fetchPage(key, page, withCond, today, true);
