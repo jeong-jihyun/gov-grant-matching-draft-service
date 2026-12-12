@@ -48,7 +48,7 @@ export default function ProfilePage() {
   const Err = ({ k }) => (errs[k] ? <p className="field-err">{errs[k]}</p> : null);
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate className="narrow">
       <h1 className="page">내 조건</h1>
       <p className="lead">사업자 조건을 넣으면 공고마다 자격이 맞는지, 안 맞으면 왜인지 알려 드려요. 입력값은 이 기기에만 저장됩니다.</p>
 

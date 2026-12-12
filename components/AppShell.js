@@ -20,7 +20,7 @@ export default function AppShell({ children }) {
   return (
     <div className="shell">
       <aside className="side" aria-label="주 메뉴">
-        <Link href="/" className="logo"><span className="mark">알</span>알맞춤</Link>
+        <Link href="/" className="logo"><span className="mark">알</span>알맞춤<small>지원사업 매칭</small></Link>
         <nav>
           {TABS.map((t) => (
             <Link key={t.href} href={t.href} className={isActive(path, t.href) ? 'on' : ''}>
@@ -37,7 +37,7 @@ export default function AppShell({ children }) {
         </header>
         <div className="notice" role="note">
           <Icon name="info" size={16} />
-          <span>화면의 공고는 <b>가상 예시</b>이며 실제 공고가 아닙니다.</span>
+          <span>공고는 <b>가상 예시</b>이며 실제 공고가 아닙니다.</span>
         </div>
         <main className="main">{children}</main>
       </div>

@@ -18,14 +18,14 @@ export default function HomePage() {
           <p>{saved ? '내 조건으로 지금 신청할 수 있는 공고' : '샘플 조건으로 본 신청 가능 공고'}</p>
           <div className="big">{s.eligible}<small>건</small></div>
           <div>
-            <Link href="/grants" className="cta">공고 보기 <Icon name="arrow" size={16} /></Link>
+            <Link href="/grants" className="cta">공고 보기 <Icon name="arrow" size={18} /></Link>
           </div>
         </section>
 
         <section className="card" aria-label="내 사업체">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <div className="card-head">
             <b>{saved ? '내 사업체' : '샘플 조건'}</b>
-            <Link href="/profile" className="small" style={{ color: 'var(--primary)', fontWeight: 700 }}>바꾸기</Link>
+            <Link href="/profile" className="text-link">조건 바꾸기</Link>
           </div>
           <dl className="kv">
             <dt>업종·지역</dt><dd className="ellipsis">{profile.industry} · {profile.region}</dd>

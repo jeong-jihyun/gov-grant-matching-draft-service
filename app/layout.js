@@ -1,3 +1,4 @@
+import 'pretendard-gov/dist/web/variable/pretendardvariable-gov-dynamic-subset.css';
 import './globals.css';
 import AppShell from '@/components/AppShell';
 
@@ -10,7 +11,7 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#8B2635',
+  themeColor: '#ffffff',
 };
 
 export default function RootLayout({ children }) {
