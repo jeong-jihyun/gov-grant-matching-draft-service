@@ -134,7 +134,12 @@ export default function GrantDetailPage() {
 
       <div className="detail-actions">
         {gr.url
-          ? <a className="btn" href={gr.url} target="_blank" rel="noopener noreferrer">공고문 원문 보기 ↗</a>
+          ? <a className="btn" href={gr.url} target="_blank" rel="noopener noreferrer"
+              onClick={(e) => {
+                // 일부 휴대폰 앱 안 브라우저는 target 을 무시하므로 새 창을 직접 연다
+                const w = window.open(gr.url, '_blank', 'noopener,noreferrer');
+                if (w) e.preventDefault();
+              }}>공고문 원문 보기 (새 창) ↗</a>
           : <span className="btn is-disabled" aria-disabled="true">원문 없음 (가상 예시)</span>}
         {isBid
           ? <Link className="btn ghost" href="/grants?tab=bids">다른 입찰공고 보기</Link>
