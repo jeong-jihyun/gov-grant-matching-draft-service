@@ -6,6 +6,7 @@ import { useGrants } from '@/lib/useGrants';
 import GrantRow from '@/components/GrantRow';
 import BidList from '@/components/BidList';
 import { SkeletonRows } from '@/components/Loading';
+import AutoMore from '@/components/AutoMore';
 
 const FILTERS = [
   { key: 'all', label: '전체' },
@@ -26,6 +27,8 @@ export default function GrantsPage() {
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
   const [tab, setTab] = useState('grants');
+  const [shown, setShown] = useState(30);
+  useEffect(() => { setShown(30); }, [filter, q]);
   useEffect(() => { if (new URLSearchParams(window.location.search).get('tab') === 'bids') setTab('bids'); }, []);
   const pickTab = (t) => { setTab(t); try { window.history.replaceState(null, '', t === 'bids' ? '/grants?tab=bids' : '/grants'); } catch (e) {} };
 
@@ -74,9 +77,12 @@ export default function GrantsPage() {
           <Link href="/profile" className="btn ghost">내 조건 고치기</Link>
         </div>
       ) : list.length ? (
-        <div className="grant-list">
-          {list.map((r) => <GrantRow key={r.id} r={r} />)}
-        </div>
+        <>
+          <div className="grant-list">
+            {list.slice(0, shown).map((r) => <GrantRow key={r.id} r={r} />)}
+          </div>
+          <AutoMore shown={Math.min(shown, list.length)} total={list.length} onMore={setShown} />
+        </>
       ) : (
         <div className="card empty empty-art" style={{ marginTop: 12 }}>
           <img src="/img/empty-grants.webp" alt="" width="480" height="320" />

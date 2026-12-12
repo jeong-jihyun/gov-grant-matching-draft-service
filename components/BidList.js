@@ -5,6 +5,7 @@ import { useBids } from '@/lib/useGrants';
 import { useKeywords } from '@/lib/useKeywords';
 import GrantRow from './GrantRow';
 import { SkeletonRows, Spinner } from './Loading';
+import AutoMore from './AutoMore';
 
 const FILTERS = [
   { key: 'all', label: '전체' },
@@ -69,7 +70,7 @@ export default function BidList({ profile, ready, saved }) {
         </div>
         <div className="seg" role="tablist" aria-label="참가 가능 여부로 거르기" style={{ marginTop: 12 }}>
           {FILTERS.map((f) => (
-            <button key={f.key} type="button" role="tab" aria-selected={filter === f.key} className={filter === f.key ? 'on' : ''} onClick={() => setFilter(f.key)}>
+            <button key={f.key} type="button" role="tab" aria-selected={filter === f.key} className={filter === f.key ? 'on' : ''} onClick={() => { setFilter(f.key); setShown(30); }}>
               {f.label}<span>{b.loading ? "·" : counts[f.key] || 0}</span>
             </button>
           ))}
@@ -88,7 +89,7 @@ export default function BidList({ profile, ready, saved }) {
       ) : list.length ? (
         <>
           <div className="grant-list">{list.slice(0, shown).map((r) => <GrantRow key={r.id} r={r} />)}</div>
-          {list.length > shown && <button type="button" className="btn ghost" onClick={() => setShown(shown + 30)}>더 보기 ({shown}/{list.length})</button>}
+          <AutoMore shown={Math.min(shown, list.length)} total={list.length} onMore={setShown} />
         </>
       ) : (
         <div className="card empty empty-art" style={{ marginTop: 12 }}>
