@@ -152,7 +152,7 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--g
 .empty { text-align: center; padding: var(--sp-8) var(--sp-4); color: var(--muted); }
 .empty b { display: block; color: var(--ink); font-size: 19px; margin-bottom: var(--sp-2); }
 
-.toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + 24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--gray-90); color: #fff; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); font-size: 15px; font-weight: 500; z-index: 20; max-width: 90%; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--tab-h) + 88px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--gray-90); color: #fff; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); font-size: 15px; font-weight: 500; z-index: 20; max-width: 90%; }
 @media (min-width: 900px) { .toast { bottom: 32px; } }
 .narrow { max-width: 720px; }
 
@@ -287,3 +287,40 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--g
 .reason-link { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: var(--bad-bg); color: var(--bad); font-size: 15px; font-weight: 600; }
 .reason-summary .card-head { flex-wrap: wrap; row-gap: 2px; }
 .reason-summary .card-head b { white-space: nowrap; }
+
+/* 신청서 초안 */
+.saved-list { display: grid; gap: var(--sp-2); }
+.saved-item { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-lg); background: #fff; min-width: 0; }
+.saved-item:hover { border-color: var(--primary); }
+.saved-meta { display: flex; align-items: center; gap: var(--sp-2); font-size: 13px; color: var(--gray-60); }
+.mini-bar { flex: none; width: 64px; height: 6px; border-radius: 3px; background: var(--gray-10); overflow: hidden; }
+.mini-bar i, .bar i { display: block; height: 100%; background: var(--primary); border-radius: inherit; transition: width .3s; }
+.pick-row { width: 100%; text-align: left; padding-right: var(--sp-5); }
+.pick-cta { display: inline-block; margin-top: var(--sp-2); font-size: 14px; font-weight: 700; color: var(--primary-strong); }
+.linkish { border: 0; background: none; padding: 0; cursor: pointer; }
+.warn-box { background: var(--warn-bg); color: var(--warn); }
+.draft-layout { display: grid; gap: var(--sp-3); }
+.draft-layout > div > .card + .card { margin-top: var(--sp-3); }
+.progress-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--sp-2); }
+.progress-head .num { font-size: 22px; font-weight: 700; color: var(--primary-strong); }
+.bar { height: 10px; border-radius: 5px; background: var(--gray-10); overflow: hidden; }
+.done-row { display: flex; align-items: center; gap: var(--sp-3); }
+.done-row img { width: 96px; height: auto; flex: none; }
+.done-row b { font-size: 17px; color: var(--ok); }
+.quick-fill .btn { margin-top: var(--sp-3); }
+.para-card .card-head { margin-bottom: var(--sp-3); }
+.draft-text { height: auto; min-height: 96px; padding: var(--sp-3) var(--sp-4); line-height: 1.65; resize: vertical; font-size: 16px; }
+.draft-side .btn:first-of-type { margin-top: 0; }
+.draft-side .card + .card { margin-top: var(--sp-3); }
+.preview { margin: 0; max-height: 420px; overflow: auto; white-space: pre-wrap; word-break: keep-all; font-family: var(--font); font-size: 14px; line-height: 1.6; color: var(--gray-70); }
+.preview-card { display: none; }
+.sticky-actions { position: sticky; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 8px); margin-top: var(--sp-4); z-index: 4; }
+.sticky-actions .btn { margin-top: 0; box-shadow: 0 6px 16px rgba(11, 80, 208, .25); }
+.draft-side { display: block; }
+@media (min-width: 600px) { .sticky-actions { bottom: 16px; } }
+@media (min-width: 1100px) {
+  .draft-layout { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  .draft-side { display: block; position: sticky; top: 96px; }
+  .preview-card { display: block; }
+  .sticky-actions { display: none; }
+}

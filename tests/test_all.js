@@ -273,3 +273,22 @@ test('안 맞는 이유: 마감 전에 맞는지 안내', () => {
   const r = C.evaluate(p, G({ minBizYears: 3, deadline: '2027-03-31' }));
   assert.ok(C.explain(r, p).items[0].tip.includes('이번 마감 전에'));
 });
+
+// ---- 4단계: 신청서 초안 ----
+test('초안 빈칸 세기·진행률·한 번에 채우기', () => {
+  const d = C.draftApplication(C.SAMPLE_PROFILE, C.SAMPLE_GRANTS[0]);
+  const total = d.paragraphs.reduce((n, p) => n + C.countBlanks(p.body), 0);
+  assert.ok(total >= 10);
+  const filled = C.fillCommon(d.paragraphs, { '상호명': '맛나식당', '성명': '홍길동' });
+  assert.ok(filled[0].body.includes('맛나식당') && filled[0].body.includes('홍길동'));
+  const pr = C.draftProgress(filled, total);
+  assert.strictEqual(pr.left, total - 2);
+  assert.ok(pr.percent > 0 && pr.percent < 100);
+  assert.strictEqual(C.draftProgress([{ head: 'a', body: '다 채움' }], 3).percent, 100);
+});
+test('초안: 금액 없는 실제 공고는 지원 한도를 빈칸으로', () => {
+  const g = { id: 'K1', name: '실제 공고', agency: '창업진흥원', industries: [], regions: [], deadline: '2026-12-30', focus: '사업화', real: true, unknown: ['x'] };
+  const d = C.draftApplication(Object.assign(P(), { today: '2026-12-12' }), g);
+  assert.ok(d.paragraphs[3].body.includes('[공고문의 지원 한도]'));
+  assert.ok(!d.text.includes('공고문 확인이며'));
+});
