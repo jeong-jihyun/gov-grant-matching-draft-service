@@ -2,7 +2,8 @@
 import { NextResponse } from 'next/server';
 import KS from '@/lib/kstartup';
 
-export const revalidate = 1800; // 30분마다 새로 가져옴
+export const dynamic = 'force-dynamic'; // 오류 결과가 굳어 버리지 않게 요청마다 판단
+const revalidate = 1800; // 성공한 공고 목록은 30분 동안 재사용
 export const preferredRegion = 'icn1';
 
 const BASE = 'https://apis.data.go.kr/B552735/kisedKstartupService01/getAnnouncementInformation01';
@@ -54,8 +55,10 @@ export async function GET() {
   }
   try {
     const grants = await loadReal(key, today);
-    return NextResponse.json({ source: 'kstartup', fetchedAt: new Date().toISOString(), grants });
+    return NextResponse.json({ source: 'kstartup', fetchedAt: new Date().toISOString(), grants },
+      { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=600' } });
   } catch (e) {
-    return NextResponse.json({ source: 'sample', error: String(e.message || e), fetchedAt: new Date().toISOString(), grants: null });
+    return NextResponse.json({ source: 'sample', error: String(e.message || e), fetchedAt: new Date().toISOString(), grants: null },
+      { headers: { 'Cache-Control': 'no-store' } });
   }
 }
