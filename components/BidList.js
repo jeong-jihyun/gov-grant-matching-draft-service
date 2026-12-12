@@ -17,6 +17,7 @@ export default function BidList({ profile, ready, saved }) {
   const [filter, setFilter] = useState('all');
   const [draft, setDraft] = useState('');
   const [useWords, setUseWords] = useState(true);
+  const [shown, setShown] = useState(30);
   const b = useBids(profile, ready, words, useWords);
 
   const byWords = b.results;
@@ -67,7 +68,10 @@ export default function BidList({ profile, ready, saved }) {
           <p className="small">공공데이터포털에서 '조달청_나라장터 입찰공고정보서비스' 활용신청이 승인되면 자동으로 보입니다.</p>
         </div>
       ) : list.length ? (
-        <div className="grant-list">{list.map((r) => <GrantRow key={r.id} r={r} />)}</div>
+        <>
+          <div className="grant-list">{list.slice(0, shown).map((r) => <GrantRow key={r.id} r={r} />)}</div>
+          {list.length > shown && <button type="button" className="btn ghost" onClick={() => setShown(shown + 30)}>더 보기 ({shown}/{list.length})</button>}
+        </>
       ) : (
         <div className="card empty empty-art" style={{ marginTop: 12 }}>
           <img src="/img/empty-grants.webp" alt="" width="480" height="320" />
