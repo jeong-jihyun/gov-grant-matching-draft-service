@@ -44,7 +44,9 @@ async function callOne(op, key, page, rows, from, to) {
   if (!res.ok || (head && head.resultCode && head.resultCode !== '00')) {
     throw new Error(op + ' 오류 (' + res.status + '): ' + JSON.stringify(head || json).slice(0, 200));
   }
-  return itemsOf(json);
+  const out = itemsOf(json);
+  if (!out.items.length) out.raw = text.replace(/\s+/g, ' ').slice(0, 600); // 0건일 때 원인 확인용
+  return out;
 }
 
 export async function GET() {
@@ -89,6 +91,7 @@ export async function GET() {
     return NextResponse.json({
       source: 'nara', fetchedAt: new Date().toISOString(), bids, regionError,
       fieldSample: rows[0] ? Object.keys(rows[0]).slice(0, 60) : [],
+      rawWhenEmpty: rows.length ? undefined : first.raw,
     }, { headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=600' } });
   } catch (e) {
     return NextResponse.json({ source: 'none', bids: null, error: String(e.message || e) }, { headers: { 'Cache-Control': 'no-store' } });
