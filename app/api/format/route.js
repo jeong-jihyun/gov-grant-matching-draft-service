@@ -36,7 +36,10 @@ export async function POST(req) {
       }),
     });
     const text = await res.text();
-    if (!res.ok) return NextResponse.json({ error: 'AI 응답 오류 (' + res.status + ')', detail: text.slice(0, 300) }, { status: 502 });
+    if (!res.ok) {
+      const setup = text.includes('customer_verification_required') || text.includes('credit');
+      return NextResponse.json({ error: setup ? 'AI 기능을 준비하는 중이에요. 운영자 설정이 끝나면 쓸 수 있어요.' : 'AI 응답 오류 (' + res.status + ')', detail: text.slice(0, 300) }, { status: 502 });
+    }
     const json = JSON.parse(text);
     const content = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
     const doc = RULES.parseDoc(content);
