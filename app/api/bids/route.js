@@ -1,4 +1,4 @@
-// 나라장터 용역 입찰공고 API — 내 조건(검색어)으로 거른 결과만 돌려준다.
+// 나라장터 용역 입찰공고 API — 내 조건(검색어·게시 기간 ?days=3|7|14|30)으로 거른 결과만 돌려준다.
 // 나라장터는 하루치씩만 조회할 수 있어(입력범위 초과 07) 최근 7일을 날짜별로 동시에 받고,
 // 지난 날짜는 하루, 오늘은 30분 동안 서버에 저장해 다시 쓴다. 오류 결과는 저장하지 않는다.
 import { NextResponse } from 'next/server';
@@ -12,7 +12,7 @@ export const maxDuration = 30;
 const BASE = 'https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/'; // 2026-11 개정 End Point
 const LIST_OP = 'getBidPblancListInfoServc02';
 const REGION_OP = 'getBidPblancListInfoPrtcptPsblRgn02';
-const DAYS = 7;
+const DAY_OPTIONS = [3, 7, 14, 30]; // 공고 올라온 날 기준 조회 기간
 
 const kst = (d = 0) => new Date(Date.now() + 9 * 3600e3 + d * 864e5).toISOString();
 const ymdhm = (iso) => iso.slice(0, 16).replace(/[-T:]/g, '');
@@ -74,7 +74,8 @@ export async function GET(req) {
   const url = new URL(req.url);
   const words = (url.searchParams.get('kw') || '').split(',').map((w) => w.trim()).filter(Boolean).slice(0, 20);
   const today = kst(0).slice(0, 10);
-  const days = Array.from({ length: DAYS }, (_, d) => kst(-d).slice(0, 10).replace(/-/g, ''));
+  const n = DAY_OPTIONS.includes(Number(url.searchParams.get('days'))) ? Number(url.searchParams.get('days')) : 7;
+  const days = Array.from({ length: n }, (_, d) => kst(-d).slice(0, 10).replace(/-/g, ''));
 
   try {
     const [lists, regions] = await Promise.all([
@@ -95,7 +96,7 @@ export async function GET(req) {
       const prev = seen.get(b.bidNo);
       if (!prev || Number(b.bidOrd) > Number(prev.bidOrd)) seen.set(b.bidNo, b); // 같은 공고는 최신 차수만
     });
-    return NextResponse.json({ source: 'nara', fetchedAt: new Date().toISOString(), total, filtered: words.length > 0, bids: [...seen.values()] },
+    return NextResponse.json({ source: 'nara', fetchedAt: new Date().toISOString(), days: n, total, filtered: words.length > 0, bids: [...seen.values()] },
       { headers: { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=600' } });
   } catch (e) {
     return NextResponse.json({ source: 'none', bids: null, error: String(e.message || e) }, { headers: { 'Cache-Control': 'no-store' } });

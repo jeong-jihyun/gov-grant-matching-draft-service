@@ -18,9 +18,11 @@ export default function BidList({ profile, ready, saved }) {
   const [draft, setDraft] = useState('');
   const [useWords, setUseWords] = useState(true);
   const [shown, setShown] = useState(30);
-  const b = useBids(profile, ready, words, useWords);
+  const [days, setDays] = useState(7);       // 공고 올라온 날 기준
+  const [dueIn, setDueIn] = useState(0);     // 입찰 마감까지 (0 = 전체)
+  const b = useBids(profile, ready, words, useWords, days);
 
-  const byWords = b.results;
+  const byWords = b.results.filter((r) => !dueIn || (r.daysLeft !== null && r.daysLeft <= dueIn));
   const counts = { all: byWords.length, eligible: byWords.filter((r) => r.status === 'eligible').length, ineligible: byWords.filter((r) => r.status === 'ineligible').length };
   const list = byWords.filter((r) => filter === 'all' || r.status === filter);
 
@@ -49,6 +51,21 @@ export default function BidList({ profile, ready, saved }) {
           <button type="submit" className="btn-outline">추가</button>
           <button type="button" className="linkbtn" onClick={reset}>기본값</button>
         </form>
+        <div className="period-row">
+          <label>
+            <span>공고 올라온 날</span>
+            <select className="input" value={days} onChange={(e) => { setDays(Number(e.target.value)); setShown(30); }}>
+              {[3, 7, 14, 30].map((d) => <option key={d} value={d}>최근 {d}일</option>)}
+            </select>
+          </label>
+          <label>
+            <span>입찰 마감까지</span>
+            <select className="input" value={dueIn} onChange={(e) => { setDueIn(Number(e.target.value)); setShown(30); }}>
+              <option value={0}>전체</option>
+              {[3, 7, 14, 30].map((d) => <option key={d} value={d}>{d}일 이내</option>)}
+            </select>
+          </label>
+        </div>
         <div className="seg" role="tablist" aria-label="참가 가능 여부로 거르기" style={{ marginTop: 12 }}>
           {FILTERS.map((f) => (
             <button key={f.key} type="button" role="tab" aria-selected={filter === f.key} className={filter === f.key ? 'on' : ''} onClick={() => setFilter(f.key)}>
@@ -56,7 +73,7 @@ export default function BidList({ profile, ready, saved }) {
             </button>
           ))}
         </div>
-        <p className="src-line">출처 <b>조달청 나라장터</b> · 최근 7일 게시·마감 전 용역 {b.total ? b.total.toLocaleString() + '건 중 ' + byWords.length + '건' : ''} · 내 지역 {profile.region} <Link href="/profile" className="text-link">바꾸기</Link></p>
+        <p className="src-line">{b.refreshing && <span className="refreshing">새 공고 확인 중 · </span>}출처 <b>조달청 나라장터</b> · 최근 {days}일 게시·마감 전 용역 {b.total ? b.total.toLocaleString() + '건 중 ' + byWords.length + '건' : ''} · 내 지역 {profile.region} <Link href="/profile" className="text-link">바꾸기</Link></p>
       </div>
 
       {b.loading ? (

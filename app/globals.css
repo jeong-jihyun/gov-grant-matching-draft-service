@@ -245,3 +245,8 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--g
 .kw-add { display: flex; align-items: center; gap: var(--sp-2); }
 .kw-add .input { height: 40px; flex: 1; min-width: 0; font-size: 15px; }
 .kw-add .linkbtn { white-space: nowrap; font-size: 13px; }
+.period-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-3); }
+.period-row label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.period-row span { font-size: 13px; font-weight: 600; color: var(--gray-70); }
+.period-row .input { height: 44px; font-size: 15px; }
+.refreshing { color: var(--primary-strong); font-weight: 600; }

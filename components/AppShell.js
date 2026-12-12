@@ -2,7 +2,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Icon from './Icon';
-import { useGrantData } from '@/lib/useGrants';
+import { useEffect } from 'react';
+import { useGrantData, prefetchBids, bidQuery } from '@/lib/useGrants';
+import NARA from '@/lib/nara';
 
 // 화면은 '가상 예시' 안내를 항상 보여 준다 (시험에서 확인)
 const GROUPS = [
@@ -25,6 +27,18 @@ function isActive(path, href) {
 export default function AppShell({ children }) {
   const path = usePathname() || '/';
   const { data } = useGrantData();
+  // 용역 입찰 기본 조건(내 업종 검색어·최근 7일)을 미리 받아 두어 탭을 열 때 바로 보이게 한다
+  useEffect(() => {
+    let industry = '음식점업', words = null;
+    try {
+      const p = JSON.parse(window.localStorage.getItem('prj0092-v1') || '{}').profile;
+      if (p && p.industry) industry = p.industry;
+      const saved = JSON.parse(window.localStorage.getItem('prj0092-bid-keywords') || '{}');
+      words = saved[industry] || null;
+    } catch (e) { /* 기본값 사용 */ }
+    const t = setTimeout(() => { prefetchBids(bidQuery(words || NARA.KEYWORDS[industry] || [], true, 7)).catch(() => {}); }, 1200);
+    return () => clearTimeout(t);
+  }, []);
   const real = !!(data && data.source === 'kstartup' && Array.isArray(data.grants));
   return (
     <div className="shell">
