@@ -475,3 +475,17 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--g
 .due-list a { flex: 1; min-width: 0; }
 .btn.danger { color: var(--bad); border-color: #F2B8AE; }
 .para-tools .tool-btn { display: inline-flex; align-items: center; justify-content: center; height: 36px; line-height: 1; box-sizing: border-box; }
+/* 관심 공고 정리 */
+.saved-bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-4) 0 var(--sp-3); }
+.saved-bar-gap { flex: 1; }
+.tool-btn.plain { color: var(--gray-70); border-color: var(--line); background: #fff; }
+.tool-btn.danger { color: var(--bad); border-color: #F2B8AE; background: #fff; }
+.saved-bar .tool-btn { display: inline-flex; align-items: center; }
+.pick-all { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.pick-all input, .pick-box { width: 20px; height: 20px; accent-color: var(--primary); }
+.saved-row.picking { cursor: pointer; padding-left: 52px; }
+.pick-box { position: absolute; left: var(--sp-4); top: 50%; transform: translateY(-50%); margin: 0; }
+.saved-row.picked { border-color: var(--primary); background: var(--primary-5); }
+.toast-undo { display: flex; align-items: center; gap: var(--sp-4); white-space: nowrap; }
+.toast-undo button { border: 0; background: transparent; color: #8FB6FF; font-weight: 700; font-size: 15px; padding: 0; }
+@media (max-width: 479px) { .saved-bar > .muted { flex-basis: 100%; } .saved-bar > .muted + .saved-bar-gap { display: none; } }
